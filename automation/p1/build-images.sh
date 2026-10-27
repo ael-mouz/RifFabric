@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
-cd "$(dirname "$0")"
+cd "$(dirname "$0")/../../P1"
 docker build -t badass-host:1.1 host
 docker build -t badass-router:1.1 router
 mkdir -p images

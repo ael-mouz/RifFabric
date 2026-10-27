@@ -18,6 +18,7 @@ private_key
 /P1-topology-backup.json
 /package-p1.py
 /P1/vm-*
+/automation/local/
 
 # Superseded download bundles; keep the subject's P1/P1.gns3project tracked
 /*.zip

@@ -7,7 +7,7 @@ import tempfile
 import urllib.request
 import uuid
 
-root = Path(__file__).resolve().parent
+root = Path(os.environ.get('BGP_P1_ROOT', '/opt/badass/P1'))
 spec = json.loads((root / 'topology.json').read_text())
 spec['project_id'] = str(uuid.uuid4())
 spec['name'] = 'P1-RESTORE-TEST'

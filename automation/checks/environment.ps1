@@ -1,5 +1,5 @@
 $ErrorActionPreference = 'Stop'
-Push-Location (Split-Path $PSScriptRoot -Parent)
+Push-Location (Split-Path (Split-Path $PSScriptRoot -Parent) -Parent)
 try {
     & vagrant validate
     if ($LASTEXITCODE -ne 0) { throw 'Vagrant validation failed.' }

@@ -5,6 +5,7 @@
 *.md text eol=lf
 *.ps1 text eol=crlf
 Vagrantfile text eol=lf
+Makefile text eol=lf
 Dockerfile text eol=lf
 *.interfaces text eol=lf
 P1/router/daemons text eol=lf
