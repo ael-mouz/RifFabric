@@ -85,8 +85,10 @@ cannot overwrite your experiments. There is no automatic VM-to-Windows sync.
 
 ## Makefile
 
-GNU Make must be available in the terminal used for these shortcuts. It is
-not built into Windows CMD/PowerShell. Direct Vagrant commands work without it.
+In Windows CMD, the included make.cmd launcher provides these shortcuts without
+installing GNU Make. Run `make` for help. In PowerShell use `.\make.cmd` and
+`.\make.cmd up`. On Linux/macOS, use GNU Make with the Makefile.
+Direct Vagrant commands also work without either launcher.
 
 | Command | Action |
 | --- | --- |
