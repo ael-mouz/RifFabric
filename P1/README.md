@@ -26,7 +26,7 @@ No Ethernet IP address is baked into either image.
 
 ## 2. Create the GNS3 topology yourself
 
-Open http://localhost:3080 and create a project named P1-practice. Create Docker
+Open http://localhost:13080 and create a project named P1-practice. Create Docker
 templates using p1-host:manual and p1-router:manual. Give the host one adapter,
 the router two adapters, and select telnet consoles. The host start command is
 /bin/sh; the router command is /start.sh (also their image defaults).

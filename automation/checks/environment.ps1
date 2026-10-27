@@ -3,7 +3,8 @@ Push-Location (Split-Path (Split-Path $PSScriptRoot -Parent) -Parent)
 try {
     & vagrant validate
     if ($LASTEXITCODE -ne 0) { throw 'Vagrant validation failed.' }
-    $gns3 = Invoke-RestMethod 'http://localhost:3080/v2/version' -TimeoutSec 15
+    $gns3Port = if ($env:BGP_GNS3_PORT) { $env:BGP_GNS3_PORT } else { '13080' }
+    $gns3 = Invoke-RestMethod "http://localhost:$gns3Port/v2/version" -TimeoutSec 15
     Write-Host "GNS3 $($gns3.version) responds."
     & curl.exe --max-time 15 --fail --silent --show-error --insecure https://localhost:9443/api/status
     if ($LASTEXITCODE -ne 0) { throw 'Portainer did not respond.' }

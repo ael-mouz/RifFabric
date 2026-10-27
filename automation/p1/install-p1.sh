@@ -26,4 +26,4 @@ systemctl daemon-reload
 systemctl enable badass-p1.service
 systemctl restart badass-p1.service || { journalctl -u badass-p1 -n 100 --no-pager; exit 1; }
 journalctl -u badass-p1 -n 12 --no-pager
-echo 'P1 READY: http://localhost:3080/static/web-ui/server/1/project/be8ead13-3aca-4da9-9d2f-37f6197a02c5'
+echo 'P1 READY: http://localhost:13080/static/web-ui/server/1/project/be8ead13-3aca-4da9-9d2f-37f6197a02c5'

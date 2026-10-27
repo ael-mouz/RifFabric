@@ -24,3 +24,6 @@ performed; clean project reconstruction and reboot restoration were tested.
 - Switched back to manual mode after the optional restore check.
 - GNU Make is not installed on this Windows host; direct Vagrant equivalents
   were executed. The Makefile shortcuts require GNU Make in the calling terminal.
+- VM reloaded with manual mode; the saved automatic project stayed closed.
+- Windows port 3080 is reserved on this host. Forwarding host 13080 to guest
+  3080 restored browser/API access; the Vagrant configuration validates.

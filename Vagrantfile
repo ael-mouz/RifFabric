@@ -4,7 +4,10 @@ Vagrant.configure("2") do |config|
   config.vm.hostname = "badass-gns3"
   config.vm.boot_timeout = 600
   config.vm.synced_folder ".", "/vagrant", disabled: true
-  [3080, 9443, 5000, 5002, 5004, 5006].each do |port|
+  # Windows reserves 2984-3083 on this host, so guest 3080 uses host 13080.
+  config.vm.network "forwarded_port", guest: 3080,
+    host: Integer(ENV.fetch("BGP_GNS3_PORT", "13080")), host_ip: "127.0.0.1", auto_correct: false
+  [9443, 5000, 5002, 5004, 5006].each do |port|
     config.vm.network "forwarded_port", guest: port, host: port,
       host_ip: "127.0.0.1", auto_correct: false
   end

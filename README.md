@@ -63,7 +63,10 @@ Follow P1/README.md to build the images, create your GNS3 project, connect the
 nodes, configure interfaces and verify the daemons yourself. The network/
 files are copied as examples; default startup does not apply their IPs.
 
-Open GNS3 at http://localhost:3080 and Portainer at https://localhost:9443.
+Open GNS3 at http://localhost:13080 and Portainer at https://localhost:9443.
+GNS3 still listens on port 3080 inside Ubuntu. Windows reserves that port on
+this PC, so Vagrant forwards host 13080 to guest 3080. Set BGP_GNS3_PORT before
+startup if you need another available host port.
 Portainer uses a self-signed certificate; username is admin. Retrieve its
 password from Windows with:
 

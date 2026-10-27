@@ -82,14 +82,14 @@ curl -fsS http://127.0.0.1:3080/v2/version >/dev/null || { journalctl -u gns3 --
 docker ps --filter 'name=^/portainer$' --format '{{.Names}}' | grep -qx portainer
 docker run --rm hello-world >/dev/null
 curl --retry 15 --retry-delay 2 --retry-connrefused -kfsS https://127.0.0.1:9443/api/status >/dev/null
-printf '\nREADY: GNS3 http://localhost:3080 | Portainer https://localhost:9443\n'
+printf '\nREADY: GNS3 http://localhost:13080 | Portainer https://localhost:9443\n'
 
 cat <<'HELP'
 
 PORTAINER LOGIN: admin / password saved on the VM.
 From Windows (project folder):
   vagrant ssh -c "sudo cat /etc/badass/portainer-admin-password"
-GNS3: http://localhost:3080
+GNS3: http://localhost:13080
 Portainer: https://localhost:9443
 The password is generated once and survives 'vagrant provision'.
 HELP
