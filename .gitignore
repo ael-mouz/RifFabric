@@ -1,0 +1,23 @@
+.vagrant/
+**/.vagrant/
+**/ssh-transfer.config
+*.log
+__pycache__/
+
+# Credentials and local machine state
+*.pem
+*.key
+private_key
+.env
+.env.*
+
+# Legacy setup, diagnostics and historical VM snapshots retained locally
+/badass-ubuntu-vagrant-autosetup/
+/console-diagnose.py
+/ssh-transfer.config
+/P1-topology-backup.json
+/package-p1.py
+/P1/vm-*
+
+# Superseded download bundles; keep the subject's P1/P1.gns3project tracked
+/*.zip

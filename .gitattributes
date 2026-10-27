@@ -1,0 +1,13 @@
+* text=auto
+*.sh text eol=lf
+*.py text eol=lf
+*.json text eol=lf
+*.md text eol=lf
+*.ps1 text eol=crlf
+Vagrantfile text eol=lf
+Dockerfile text eol=lf
+*.interfaces text eol=lf
+P1/router/daemons text eol=lf
+P1/router/frr.conf text eol=lf
+*.gns3project binary
+*.tar.gz binary
