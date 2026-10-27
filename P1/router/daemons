@@ -1,0 +1,9 @@
+# Zebra installs routes in the Linux kernel; FRR is the Quagga successor.
+zebra=yes
+# Required routing protocol processes, started by /start.sh.
+bgpd=yes
+ospfd=yes
+isisd=yes
+staticd=yes
+# Load the integrated /etc/frr/frr.conf configuration at startup.
+vtysh_enable=yes
