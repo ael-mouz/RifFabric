@@ -11,7 +11,7 @@ private_key
 .env
 .env.*
 
-# Legacy setup, diagnostics and historical VM snapshots retained locally
+# Keep obsolete setup copies, backups and local diagnostics out of future commits
 /badass-ubuntu-vagrant-autosetup/
 /console-diagnose.py
 /ssh-transfer.config

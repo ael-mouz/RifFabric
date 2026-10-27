@@ -1,4 +1,4 @@
-"""Package the checked-in P1 sources without relying on historical VM snapshots.
+"""Package the current P1 sources for the optional automated restore.
 
 Run from any working directory: python automation/p1/package.py
 The Docker archive must already exist; rebuild it with automation/p1/build-images.sh.

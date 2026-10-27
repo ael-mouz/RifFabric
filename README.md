@@ -32,7 +32,7 @@ P2 and P3 remain unfinished. Re-export your project after changing it.
 automation/
 |-- environment/          # Install tools, copy sources, switch to manual mode
 |-- p1/                   # Optional saved topology restoration and packaging
-|-- checks/               # Verification scripts and historical results
+|-- checks/               # Verification scripts and current validation notes
 `-- README.md
 Vagrantfile               # VM definition and manual-first provisioning
 Makefile                  # Shortcuts; does not replace the configuration files
@@ -40,8 +40,8 @@ Makefile                  # Shortcuts; does not replace the configuration files
 
 No automatic topology scripts are mixed into P1. The router start.sh is kept
 there because it is part of the Docker image, not VM/topology automation.
-Local legacy setup folders, old snapshots, ZIP bundles, credentials and VM
-state remain excluded from Git.
+Only the current setup is kept. Superseded local setup folders, snapshots and
+ZIP bundles have been removed. Credentials and VM state are excluded from Git.
 
 ## Start and work manually
 
@@ -74,7 +74,7 @@ password from Windows with:
 vagrant ssh -c "sudo cat /etc/badass/portainer-admin-password"
 ```
 
-The previous automated P1 project is preserved. When switching to manual mode,
+The optional automated P1 project is preserved. When switching to manual mode,
 its boot automation is disabled and that project is stopped and closed.
 Create a separate practice project so the saved reference remains available.
 On subsequent manual runs, your own practice project is left alone.
@@ -85,10 +85,10 @@ cannot overwrite your experiments. There is no automatic VM-to-Windows sync.
 
 ## Makefile
 
-In Windows CMD, the included make.cmd launcher provides these shortcuts without
-installing GNU Make. Run `make` for help. In PowerShell use `.\make.cmd` and
-`.\make.cmd up`. On Linux/macOS, use GNU Make with the Makefile.
-Direct Vagrant commands also work without either launcher.
+Use GNU Make with the Makefile on Windows, Linux or macOS. On Windows, install
+it once with `winget install --id ezwinports.make --exact --source winget` and
+open a new terminal so PATH is refreshed. Run `make` for help or `make up` to
+start the manual environment. Direct Vagrant commands also work without Make.
 
 | Command | Action |
 | --- | --- |
@@ -96,7 +96,7 @@ Direct Vagrant commands also work without either launcher.
 | make ssh | Open the Ubuntu terminal |
 | make halt | Shut down Ubuntu |
 | make provision | Reinstall tools and refresh basic sources |
-| make auto-p1 | Explicitly restore the previously completed P1 setup |
+| make auto-p1 | Explicitly restore the saved completed P1 setup |
 | make package | Regenerate the optional payload (requires Python 3) |
 | make check | Validate Vagrant and check GNS3/Docker service state |
 | make status | Display VM status |
@@ -109,5 +109,5 @@ vagrant provision --provision-with p1-payload,p1-restore
 ```
 
 The next default vagrant up switches back to manual mode. See automation/README.md
-for packaging and check details. Existing recorded tests are historical; they
-are not a claim that an entire VM destroy/recreate was tested.
+for packaging and check details. The current validation notes are in
+automation/checks/VERIFICATION.md; a full VM destroy/recreate has not been tested.

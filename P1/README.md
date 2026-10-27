@@ -89,7 +89,8 @@ Export the finished project as a ZIP-compressed portable P1.gns3project and
 include the base images. GNS3 2.2 omits Docker image archives even when image
 inclusion is selected. Save the image tags you actually used with docker save
 and include that archive with your export; document the docker load step.
-The existing export is the previous completed lab, not your new practice project.
+The existing export is the saved reference lab. Export your own practice project
+after completing and verifying it.
 
 For reference, the saved images can be loaded manually (copy the archive into
 the compute VM first; default startup copies only the small source files):

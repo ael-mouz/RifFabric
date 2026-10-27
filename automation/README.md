@@ -13,11 +13,11 @@ inside your custom image.
 
 Default: `vagrant up` or `make up`. This installs/starts the tools and copies
 basic sources to /home/vagrant/BGP/P1 without building images or a topology.
-If the old automatic boot service is enabled, it is disabled; the saved P1
+If the automatic boot service is enabled, it is disabled; the saved P1
 project is stopped and closed, and its auto-open/auto-start flags are removed.
 The saved project, images and portable export are preserved.
 
-Opt in to the previous completed lab:
+Opt in to the saved completed lab:
 
 ```sh
 make auto-p1
@@ -47,4 +47,4 @@ archive in P1/images. It does not automatically export a new GNS3 project.
 environment.ps1 and check-consoles.py are Windows-side checks in checks/.
 verify.sh runs inside the compute VM. test-clean-restore.py also runs inside
 that VM, using the installed /opt/badass/P1 restore files after automation
-has been installed. The historical verification record is checks/VERIFICATION.md.
+has been installed. Current validation notes are in checks/VERIFICATION.md.
