@@ -1,113 +1,123 @@
 # BGP / BADASS
 
-The default workflow is now **manual practice**. `vagrant up` prepares a
-headless Ubuntu VM with GNS3, Docker, uBridge, Portainer and networking tools.
-It copies the basic P1 sources into the VM without building the images or
-creating/starting a completed topology for you.
+The three mandatory parts are kept at the repository root as required by the
+subject. Each part's commented equipment configurations are directly inside
+its folder, alongside its finished portable GNS3 export. The example login wil
+is replaced by ael-mouz. The example's inconsistent underscores are not new
+requirements: equipment names must be correct, consistent and contain the login.
 
-## Files for correction
-
-```text
-P1/
-|-- host/Dockerfile        # Your host image recipe
-|-- router/
-|   |-- Dockerfile        # Your router image recipe
-|   |-- daemons           # Enable zebra, BGP, OSPF and IS-IS
-|   |-- frr.conf          # Routing protocol configuration
-|   `-- start.sh          # Required in-image startup of FRR and console shell
-|-- network/              # Commented per-device interface configuration examples
-|-- images/               # Saved custom Docker images for portable use
-|-- P1.gns3project        # Saved portable GNS3 export, including the image archive
-`-- README.md             # Manual setup and verification instructions
-```
-
-The subject requires root-level P1, P2 and P3 folders, commented equipment
-configuration, names containing the school login, and portable ZIP-format
-GNS3 exports including base images. P1 contains the saved implementation.
-P2 and P3 remain unfinished. Re-export your project after changing it.
-
-## Automation and environment files
+## Repository structure
 
 ```text
-automation/
-|-- environment/          # Install tools, copy sources, switch to manual mode
-|-- p1/                   # Optional saved topology restoration and packaging
-|-- checks/               # Verification scripts and current validation notes
+BGP/
+|-- P1/
+|   |-- P1.gns3project
+|   |-- _ael-mouz-1_host
+|   |-- _ael-mouz-2
+|   `-- README.md
+|-- P2/
+|   |-- P2.gns3project
+|   |-- _ael-mouz-1_host
+|   |-- _ael-mouz-1_s
+|   |-- _ael-mouz-1_g
+|   |-- _ael-mouz-2_host
+|   |-- _ael-mouz-2_s
+|   |-- _ael-mouz-2_g
+|   `-- README.md
+|-- P3/
+|   `-- README.md
+|-- images/
+|   |-- host/Dockerfile
+|   |-- router/{Dockerfile,daemons,frr.conf,start.sh}
+|   |-- badass-images.tar.gz
+|   `-- README.md
+|-- automation/                 # Optional environment, restore and check scripts
+|-- Vagrantfile
+|-- Makefile
 `-- README.md
-Vagrantfile               # VM definition and manual-first provisioning
-Makefile                  # Shortcuts; does not replace the configuration files
 ```
 
-No automatic topology scripts are mixed into P1. The router start.sh is kept
-there because it is part of the Docker image, not VM/topology automation.
-Only the current setup is kept. Superseded local setup folders, snapshots and
-ZIP bundles have been removed. Credentials and VM state are excluded from Git.
+**Status:** P1 and P2 have saved portable exports with their base images. P2 is
+tested in both VXLAN modes, survives node restarts, and was reimported into a
+separate test project successfully. Its saved active mode is multicast.
+P3 remains unimplemented, so the full assignment is not ready for submission.
 
-## Start and work manually
+The subject requires the same two custom images throughout the project, with
+no default interface IPs baked into them. images/ is their single source of
+truth; each part reuses badass-host:1.1 and badass-router:1.1. Device-specific
+addresses, bridges and tunnels stay in the appropriate part's configuration
+files. _s means static VXLAN; _g means multicast group mode in P2.
 
-Install VirtualBox and Vagrant, then run from the repository root:
+The subject's tree is an example, not a ban on supporting directories. Shared
+Dockerfiles and saved images are supporting material for P1, available for all
+parts. Every completed part still needs its own ZIP-format portable export
+including the base images; a shared external archive alone is insufficient.
+Both exports embed images under project-files/images/. GNS3 2.2
+requires an explicit docker load step for Docker archives.
+
+## Manual environment
+
+Install VirtualBox, Vagrant, native GNU Make, and Python 3 for the optional
+automation commands. On Windows, install Python with:
 
 ```powershell
-vagrant up
-vagrant ssh
+winget install --id Python.Python.3.14 --exact --source winget --scope user
 ```
 
-Inside Ubuntu:
+Enable Python's PATH option during installation, then reopen PowerShell and
+check `python --version` before using setup/verify/export commands.
 
-```sh
-cd /home/vagrant/BGP/P1
-ls -R
+Install native GNU Make. On Windows Make can be
+installed with winget install --id ezwinports.make --exact --source winget.
+Open a fresh terminal after installation so PATH is refreshed.
+
+From this repository root:
+
+```powershell
+make up
+make ssh
 ```
 
-Follow P1/README.md to build the images, create your GNS3 project, connect the
-nodes, configure interfaces and verify the daemons yourself. The network/
-files are copied as examples; default startup does not apply their IPs.
+The default startup installs/starts Ubuntu's tools and copies only small basic
+sources to /home/vagrant/BGP/images and per-device files to its P1/P2/P3 folders.
+It does not build the images, apply the device configurations or create a
+completed topology. Save experiments in a separate practice directory: the
+copied basic files are refreshed on make up, and no VM-to-Windows sync occurs.
+Existing independent practice files and projects are not deleted.
 
-Open GNS3 at http://localhost:13080 and Portainer at https://localhost:9443.
-GNS3 still listens on port 3080 inside Ubuntu. Windows reserves that port on
-this PC, so Vagrant forwards host 13080 to guest 3080. Set BGP_GNS3_PORT before
-startup if you need another available host port.
-Portainer uses a self-signed certificate; username is admin. Retrieve its
-password from Windows with:
+Start with P1/README.md, then follow P2/README.md. Build the shared pair once
+inside Linux, then instantiate as many independent GNS3 containers as needed.
+
+GNS3: http://localhost:13080
+Portainer: https://localhost:9443 (self-signed certificate, username admin).
+Windows reserves port 3080 on this PC; host 13080 forwards to Ubuntu's 3080.
+Set BGP_GNS3_PORT before startup to use another available host port.
 
 ```powershell
 vagrant ssh -c "sudo cat /etc/badass/portainer-admin-password"
 ```
 
-The optional automated P1 project is preserved. When switching to manual mode,
-its boot automation is disabled and that project is stopped and closed.
-Create a separate practice project so the saved reference remains available.
-On subsequent manual runs, your own practice project is left alone.
+The optional saved P1 project is preserved but closed when entering manual mode;
+its automatic boot service is disabled. Create separate practice projects.
 
-Basic sources are refreshed from Windows on vagrant up. Before editing them
-in the VM, keep copies under a separate practice directory so later startup
-cannot overwrite your experiments. There is no automatic VM-to-Windows sync.
+## Optional automation and verification
 
-## Makefile
+`make up` remains manual. Python 3 is required only for the optional commands.
 
-Use GNU Make with the Makefile on Windows, Linux or macOS. On Windows, install
-it once with `winget install --id ezwinports.make --exact --source winget` and
-open a new terminal so PATH is refreshed. Run `make` for help or `make up` to
-start the manual environment. Direct Vagrant commands also work without Make.
+| Action | P1 | P2 | P3 |
+| --- | --- | --- | --- |
+| Restore saved project | make setup-p1 | make setup-p2 | make setup-p3 |
+| Verify running project | make verify-p1 | make verify-p2 | make verify-p3 |
+| Export with shared images | make export-p1 | make export-p2 | make export-p3 |
 
-| Command | Action |
-| --- | --- |
-| make up | Start the tools and copy basic files for manual practice |
-| make ssh | Open the Ubuntu terminal |
-| make halt | Shut down Ubuntu |
-| make provision | Reinstall tools and refresh basic sources |
-| make auto-p1 | Explicitly restore the saved completed P1 setup |
-| make package | Regenerate the optional payload (requires Python 3) |
-| make check | Validate Vagrant and check GNS3/Docker service state |
-| make status | Display VM status |
+P3 commands report unfinished. Setup opens/starts an existing named project or
+imports the saved export with its images; it never overwrites an existing project.
+Defaults: BGP-P1 and P2-practice. Override with PROJECT=your-project-name.
+P2 verification defaults to multicast; use MODE=static for the static stage.
+Run make up before setup. Console ports allocated on import are shown in GNS3;
+additional VM forwards may be needed if other projects occupy ports 5000-5006.
 
-Without Make, the optional completed setup can be restored explicitly:
-
-```powershell
-vagrant up
-vagrant provision --provision-with p1-payload,p1-restore
-```
-
-The next default vagrant up switches back to manual mode. See automation/README.md
-for packaging and check details. The current validation notes are in
-automation/checks/VERIFICATION.md; a full VM destroy/recreate has not been tested.
+Correction files belong in P1/P2/P3; shared image definitions belong in images/.
+Optional scripts live only in automation/. Generated reports/captures are not
+kept in the repository. See automation/README.md for details.
+No full VM destroy/recreate test has been performed. Preserve unexported work.
