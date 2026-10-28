@@ -1,0 +1,10 @@
+# Equipment: ael-mouz-1_host. Custom image: badass-host:1.1.
+# GNS3: one adapter, eth0 connected to ael-mouz-2_router eth0.
+# Image source and BusyBox installation: ../images/host/Dockerfile.
+# Apply these commands manually in this node's console for the P1 ping test.
+# These addresses are per-device configuration, never image defaults.
+ip link set eth0 up
+ip addr replace 192.0.2.1/30 dev eth0
+
+# Verify: busybox echo OK; ip -br address; ping -c 3 192.0.2.2
+# No default gateway is needed for the directly connected 192.0.2.0/30 subnet.

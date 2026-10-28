@@ -1,5 +1,0 @@
-# P1-specific router configuration; eth1 is unused and has no static IP.
-auto eth0
-iface eth0 inet static
-    address 192.0.2.2
-    netmask 255.255.255.252

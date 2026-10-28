@@ -1,64 +1,58 @@
-# P1 - correction files and manual setup
+# P1 - GNS3 configuration with Docker
 
-The essential material is host/Dockerfile, router/Dockerfile, router/daemons,
-router/frr.conf, router/start.sh, per-device network/ configurations, the saved
-custom images in images/, and the portable P1.gns3project export. Explain how
-these files create functioning hosts and a router with the required protocols.
-The optional VM/topology automation is under ../automation/.
+## Correction files
 
-## 1. Build your images yourself
+- P1.gns3project: portable GNS3 project using ZIP compression, including both
+  custom images in a single Docker archive.
+- _ael-mouz-1_host: commented configuration for ael-mouz-1_host.
+- _ael-mouz-2: commented configuration for ael-mouz-2_router.
 
-Run vagrant up then vagrant ssh from the repository root. Inside Ubuntu, make
-a working copy that will not be refreshed on the next startup:
+The files are directly in P1, following the subject's example. The sample login
+wil is replaced by ael-mouz. Read ../images/README.md and the shared Dockerfiles
+for how the two images were created. The image definitions belong to P1's work
+and are shared by all parts; no duplicate host/router source trees are needed.
 
-```sh
-cp -a /home/vagrant/BGP/P1 /home/vagrant/P1-practice
-cd /home/vagrant/P1-practice
-sudo docker build -t p1-host:manual host
-sudo docker build -t p1-router:manual router
-sudo docker images
+The subject requires BusyBox (or equivalent), packet routing through zebra,
+active/configured BGP and OSPF, an IS-IS engine, working GNS3 consoles, and no
+preset interface IPs in the images. The shared router uses FRRouting's zebra,
+bgpd, ospfd and isisd. One router has no routing-protocol peers in this topology.
+
+## Manual setup
+
+From Windows at the repository root:
+
+```powershell
+make up
+make ssh
 ```
 
-Read both Dockerfiles before building. The host uses Alpine with BusyBox and
-network tools. The router uses Ubuntu with FRRouting and BusyBox. Its start.sh
-starts FRR according to daemons, loads frr.conf, and opens an interactive shell.
-No Ethernet IP address is baked into either image.
-
-## 2. Create the GNS3 topology yourself
-
-Open http://localhost:13080 and create a project named P1-practice. Create Docker
-templates using p1-host:manual and p1-router:manual. Give the host one adapter,
-the router two adapters, and select telnet consoles. The host start command is
-/bin/sh; the router command is /start.sh (also their image defaults).
-
-Add nodes named ael-mouz-1_host and ael-mouz-2_router. Connect host eth0 to
-router eth0, start both nodes, and open their consoles. Router eth1 is unused.
-GNS3 WebClient handles browser console links. Default VM forwarding includes
-5000, 5002, 5004 and 5006; if GNS3 chooses another console port, add its mapping
-to the Vagrantfile and apply it with vagrant reload.
-
-## 3. Configure the interfaces yourself
-
-The network/ files show the saved configuration; they are not automatically
-applied in manual mode. In the host console:
+Inside Ubuntu, copy the shared source directory to a working location before
+editing, because make up refreshes the basic source copies:
 
 ```sh
-ip link set eth0 up
-ip addr add 192.0.2.1/30 dev eth0
+mkdir -p /home/vagrant/BGP-practice
+cp -a /home/vagrant/BGP/images /home/vagrant/BGP-practice/
+cd /home/vagrant/BGP-practice/images
+sudo docker build -t badass-host:1.1 host
+sudo docker build -t badass-router:1.1 router
 ```
 
-In the router console:
+Open http://localhost:13080 and create P1-practice. Use Docker templates for
+those exact tags: host with one adapter and /bin/sh, router with two adapters
+and /start.sh, both with telnet consoles. Name nodes ael-mouz-1_host and
+ael-mouz-2_router; connect host eth0 to router eth0. Router eth1 is unused.
 
-```sh
-ip link set eth0 up
-ip addr add 192.0.2.2/30 dev eth0
-```
+Start both nodes. Read and apply _ael-mouz-1_host and _ael-mouz-2 in their
+respective consoles. These add the per-device ping-test addresses outside the
+images; they do not alter the image defaults. Inspect router/frr.conf and
+router/daemons under the shared image source for the routing-service setup.
 
-These commands configure the current runtime. To persist the addresses, save
-the matching network/ contents in the node's GNS3 network configuration and
-restart/check the node. Keep IP configuration outside the reusable images.
+The default host port mappings cover console ports 5000, 5002, 5004 and 5006.
+Use the actual console port assigned by GNS3; add another mapping to Vagrantfile
+and vagrant reload if a practice node gets a different port. GNS3 WebClient
+handles browser console links.
 
-## 4. Verify and export
+## Verify
 
 Host console:
 
@@ -81,22 +75,24 @@ vtysh -c "show running-config"
 ping -c 3 192.0.2.1
 ```
 
-Expect both pings to succeed and each pgrep command to print a process ID.
-The configuration defines BGP AS 65000/router ID 1.1.1.1, OSPF and IS-IS LAB.
-With one router, routing-protocol neighbors are not expected.
+Both pings should pass; each pgrep prints a process ID. The configuration has
+BGP AS 65000/router ID 1.1.1.1, OSPF and IS-IS LAB. The router ID is not an
+Ethernet IP address. The saved reference export contains per-node network
+configuration; console ip commands in a new practice project are runtime-only.
 
-Export the finished project as a ZIP-compressed portable P1.gns3project and
-include the base images. GNS3 2.2 omits Docker image archives even when image
-inclusion is selected. Save the image tags you actually used with docker save
-and include that archive with your export; document the docker load step.
-The existing export is the saved reference lab. Export your own practice project
-after completing and verifying it.
+## Export
 
-For reference, the saved images can be loaded manually (copy the archive into
-the compute VM first; default startup copies only the small source files):
+Export your verified project as P1.gns3project with ZIP compression and include
+the required base images. Save the exact custom tags from the VM:
 
-    gunzip -c images/p1-docker-images.tar.gz | sudo docker load
+```sh
+sudo docker save badass-host:1.1 badass-router:1.1 | gzip > badass-images.tar.gz
+```
 
-The same saved archive is bundled under project-files/images/ inside the
-existing portable project. It contains badass-host:1.1 and badass-router:1.1,
-which differ in tag from the manual practice images built above.
+Copy the archive back to the repository's shared images/ directory. GNS3 2.2
+does not automatically bundle Docker images; the saved P1 export embeds it
+under project-files/images/badass-images.tar.gz. Load the archive with docker
+load in the compute VM before manually importing the project.
+
+No new project is created by make up. Optional restoration and checks are
+separate under ../automation; make setup-p1 explicitly restores the saved lab.
