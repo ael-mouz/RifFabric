@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
-install -d -o vagrant -g vagrant /home/vagrant/BGP/P1/{host,router,network}
-chown vagrant:vagrant /home/vagrant/BGP /home/vagrant/BGP/P1
+install -d -o vagrant -g vagrant /home/vagrant/BGP/{P1,P2,P3,images/host,images/router}
+chown vagrant:vagrant /home/vagrant/BGP /home/vagrant/BGP/images
 if systemctl is-enabled --quiet badass-p1.service 2>/dev/null; then
   # Preserve the saved automated project, but stop its automatic startup.
   python3 - <<'PY'
@@ -31,4 +31,4 @@ for project in projects:
 PY
   systemctl disable --now badass-p1.service
 fi
-echo 'MANUAL MODE: basic sources in /home/vagrant/BGP/P1. Build images and create your own GNS3 project.'
+echo 'MANUAL MODE: shared image sources in /home/vagrant/BGP/images; device configs in P1/P2/P3. Build images and create your own GNS3 project.'

@@ -1,50 +1,49 @@
 # Optional automation
 
-The correction material is in ../P1. This directory contains the convenience
-scripts; they are not the Dockerfiles or the router configuration to explain
-during correction. P1/router/start.sh remains essential because it starts FRR
-inside your custom image.
+Default `make up` installs the work environment and copies basic sources.
+It does not create or configure a completed lab.
 
-| Directory | Role |
+All parts use `run.py` as the Windows/host entry point and `guest.py` inside
+Ubuntu. Setup imports the part's saved portable export and loads its embedded
+shared images. An existing named project is opened/started, never overwritten.
+Verification runs the selected part's checks. Export uses one shared exporter.
+
+```powershell
+make up
+make setup-p1
+make verify-p1
+make export-p1
+make setup-p2
+make verify-p2
+make verify-p2 MODE=static
+make export-p2
+```
+
+Setup does not switch P2 modes: select static/multicast in both router consoles
+as explained in P2/README.md, then verify that mode. Final P2 export requires
+multicast mode and matching saved startup configs. Setup does not enable any
+boot service. P3 uses the same command names but reports unfinished.
+Python 3 must be installed on the host; PYTHON can select its executable.
+PROJECT overrides the project name (defaults BGP-P1 and P2-practice).
+
+| Path | Purpose |
 | --- | --- |
-| environment/ | Install the VM tools; copy basic files; switch to manual mode |
-| p1/ | Build/package images, define the saved topology, and restore it |
-| checks/ | Infrastructure, console, daemon and clean-restore checks |
+| run.py | Common setup/verify/export command dispatch |
+| guest.py | Common VM import/start and check dispatch |
+| export.py | Common portable exporter with embedded images |
+| parts/p1/verify.py | P1 addresses, cable, FRR processes and pings |
+| parts/p2/verify.py | P2 topology, IPs, VXLAN, bridges, MTU, FRR, pings and FDB |
+| environment/ | VM provisioning, manual mode and shared image build helper |
 
-Default: `vagrant up` or `make up`. This installs/starts the tools and copies
-basic sources to /home/vagrant/BGP/P1 without building images or a topology.
-If the automatic boot service is enabled, it is disabled; the saved P1
-project is stopped and closed, and its auto-open/auto-start flags are removed.
-The saved project, images and portable export are preserved.
+Checks send traffic; P2 refreshes host neighbor caches. They do not configure
+or create topology. Export briefly stops the selected project and restarts
+previously running nodes. Setup/import may allocate different console ports;
+check GNS3 and add VM forwards if needed. Existing manual work is preserved.
 
-Opt in to the saved completed lab:
+Run environment/build-images.sh in a Linux checkout to build/save the shared
+images. Both finished exports embed these images. No duplicate payload archive,
+generated captures, checksums or historical verification reports are maintained.
+No command commits or pushes Git changes.
 
-```sh
-make auto-p1
-```
-
-Without GNU Make, run from the repository root:
-
-```sh
-vagrant up
-vagrant provision --provision-with p1-payload,p1-restore
-```
-
-The restore enables badass-p1.service for subsequent VM boots. Running the
-default vagrant up again returns to manual mode and disables that service.
-
-After changing the source files or p1/topology.json:
-
-```sh
-python automation/p1/package.py
-```
-
-The package uses P1/host, P1/router, P1/network and P1/images as inputs, and
-writes automation/p1/p1-payload.tar.gz. Rebuild changed Docker images first
-with automation/p1/build-images.sh from a Linux checkout and save the updated
-archive in P1/images. It does not automatically export a new GNS3 project.
-
-environment.ps1 and check-consoles.py are Windows-side checks in checks/.
-verify.sh runs inside the compute VM. test-clean-restore.py also runs inside
-that VM, using the installed /opt/badass/P1 restore files after automation
-has been installed. Current validation notes are in checks/VERIFICATION.md.
+Each setup/verify invocation uploads to its own temporary VM directory and
+removes those uploads afterward, avoiding stale file ownership conflicts.

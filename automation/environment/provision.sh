@@ -11,9 +11,11 @@ apt-get install -y --no-install-recommends software-properties-common ca-certifi
 # Ubuntu has an officially documented GNS3 PPA; no desktop GUI is installed.
 add-apt-repository -y ppa:gns3/ppa
 apt-get update
-apt-get install -y --no-install-recommends gns3-server ubridge
+# GNS3's built-in Ethernet switch requires the Dynamips backend.
+apt-get install -y --no-install-recommends gns3-server ubridge dynamips
 command -v gns3server
 command -v ubridge
+command -v dynamips
 
 systemctl enable --now docker
 id -u gns3 >/dev/null 2>&1 || useradd --system --user-group --home-dir /opt/gns3 --create-home --shell /usr/sbin/nologin gns3

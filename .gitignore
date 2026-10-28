@@ -22,3 +22,9 @@ private_key
 
 # Superseded download bundles; keep the subject's P1/P1.gns3project tracked
 /*.zip
+
+# Local generated diagnostics
+*.pcap
+*.pcapng
+*.download.tmp
+*.package.tmp

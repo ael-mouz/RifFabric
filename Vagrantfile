@@ -20,14 +20,12 @@ Vagrant.configure("2") do |config|
   config.vm.provision "environment", type: "shell", path: "automation/environment/provision.sh"
   config.vm.provision "manual-mode", type: "shell", run: "always",
     path: "automation/environment/manual-mode.sh"
-  %w[host/Dockerfile router/Dockerfile router/start.sh router/daemons router/frr.conf
-     network/ael-mouz-1_host.interfaces network/ael-mouz-2_router.interfaces README.md].each_with_index do |file, i|
+  %w[images/host/Dockerfile images/router/Dockerfile images/router/start.sh
+     images/router/daemons images/router/frr.conf images/README.md
+     P1/_ael-mouz-1_host P1/_ael-mouz-2 P1/README.md
+     P2/_ael-mouz-1_host P2/_ael-mouz-2_host P2/_ael-mouz-1_s P2/_ael-mouz-2_s
+     P2/_ael-mouz-1_g P2/_ael-mouz-2_g P2/README.md P3/README.md].each_with_index do |file, i|
     config.vm.provision "source-#{i}", type: "file", run: "always",
-      source: "P1/#{file}", destination: "/home/vagrant/BGP/P1/#{file}"
+      source: file, destination: "/home/vagrant/BGP/#{file}"
   end
-  # Explicit opt-in: vagrant provision --provision-with p1-payload,p1-restore
-  config.vm.provision "p1-payload", type: "file", run: "never",
-    source: "automation/p1/p1-payload.tar.gz", destination: "/tmp/p1-payload.tar.gz"
-  config.vm.provision "p1-restore", type: "shell", run: "never",
-    path: "automation/p1/install-p1.sh"
 end
