@@ -1,0 +1,62 @@
+#!/bin/sh
+# P3 router configuration; apply inside this device, never in Windows.
+# Shared images have no preset Ethernet IPs. This file is also the startup hook.
+set -eu
+export PATH=/usr/sbin:/usr/bin:/sbin:/bin
+ip link set lo up
+ip addr replace 1.1.1.4/32 dev lo
+sysctl -qw net.ipv4.ip_forward=1
+ip link set eth2 up
+ip addr replace 10.1.1.10/30 dev eth2
+
+# eth0 faces the host. The routed underlay stays OUTSIDE br0.
+ip link set eth0 up
+ip link set eth0 mtu 1450
+if ! ip link show br0 >/dev/null 2>&1; then ip link add br0 type bridge; fi
+ip link set br0 address 02:aa:00:00:00:04
+ip link set br0 mtu 1450
+ip link set eth0 master br0
+ip link set br0 up
+# BGP EVPN supplies remote VTEPs/FDB entries: no remote or multicast group.
+if ! ip link show vxlan10 >/dev/null 2>&1; then
+    ip link add vxlan10 type vxlan id 10 local 1.1.1.4 dstport 4789 nolearning
+fi
+ip link set vxlan10 mtu 1450
+ip link set vxlan10 master br0
+ip link set vxlan10 up
+# Remote learning belongs to EVPN; access-port source MAC learning stays enabled.
+bridge link set dev vxlan10 learning off
+
+# Integrated FRR configuration persists in this node's /etc/frr volume.
+# OSPF carries loopbacks; iBGP carries only L2VPN EVPN, all within AS 65000.
+cat > /etc/frr/frr.conf <<'FRR'
+frr defaults traditional
+hostname router_ael-mouz-4
+service integrated-vtysh-config
+!
+interface eth2
+ ip ospf network point-to-point
+!
+router ospf
+ ospf router-id 1.1.1.4
+ passive-interface default
+ network 1.1.1.4/32 area 0
+ no passive-interface eth2
+ network 10.1.1.8/30 area 0
+!
+router bgp 65000
+ bgp router-id 1.1.1.4
+ no bgp default ipv4-unicast
+ neighbor 1.1.1.1 remote-as 65000
+ neighbor 1.1.1.1 update-source lo
+ address-family l2vpn evpn
+  neighbor 1.1.1.1 activate
+  advertise-all-vni
+ exit-address-family
+!
+line vty
+FRR
+chown frr:frr /etc/frr/frr.conf
+chmod 640 /etc/frr/frr.conf
+# GNS3's network hook runs before /start.sh. A manual reapply restarts live FRR.
+if pgrep -x watchfrr >/dev/null 2>&1; then /usr/lib/frr/frrinit.sh restart; fi
