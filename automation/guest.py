@@ -22,7 +22,7 @@ def api(path, method='GET', data=None):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('action', choices=['setup', 'verify'])
-    parser.add_argument('part', choices=['p1', 'p2'])
+    parser.add_argument('part', choices=['p1', 'p2', 'p3'])
     parser.add_argument('--project', required=True)
     parser.add_argument('--mode', default='multicast', choices=['static', 'multicast'])
     args = parser.parse_args()

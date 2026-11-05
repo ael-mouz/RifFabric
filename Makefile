@@ -12,7 +12,6 @@ help:
 	@echo "make verify-p1 / verify-p2 / verify-p3 Check a running part"
 	@echo "make export-p1 / export-p2 / export-p3 Save a portable part with images"
 	@echo "Options: PYTHON=python PROJECT=name MODE=static or multicast (P2)"
-	@echo "P3 commands report unfinished until P3 is implemented."
 up:
 	$(VAGRANT) up
 ssh:
@@ -29,6 +28,6 @@ status:
 setup-%:
 	$(PYTHON) automation/run.py setup $* $(PROJECT_ARG)
 verify-%:
-	$(PYTHON) automation/run.py verify $* $(PROJECT_ARG) --mode $(MODE)
+	$(PYTHON) automation/run.py verify $* $(PROJECT_ARG) $(if $(filter p2,$*),--mode $(MODE),)
 export-%:
 	$(PYTHON) automation/run.py export $* $(PROJECT_ARG)

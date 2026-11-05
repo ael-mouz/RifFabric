@@ -1,4 +1,4 @@
-"""Export a configured P1 or P2 project with shared images.
+"""Export a configured P1, P2 or P3 project with shared images.
 
 Run on Windows: python automation/export.py --part p2 --project P2-practice
 Stops the selected project briefly and restarts only nodes that were running.
@@ -20,7 +20,7 @@ IMAGE_MEMBER = 'project-files/images/badass-images.tar.gz'
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--part', required=True, choices=['p1', 'p2'])
+    parser.add_argument('--part', required=True, choices=['p1', 'p2', 'p3'])
     parser.add_argument('--project', required=True)
     parser.add_argument('--url', default='http://127.0.0.1:' + os.environ.get('BGP_GNS3_PORT', '13080'))
     args = parser.parse_args()
@@ -40,7 +40,8 @@ def main():
         raise RuntimeError('Select exactly one opened project by name or UUID')
     path = '/projects/' + projects[0]['project_id']
     nodes = api(path + '/nodes')
-    if len(nodes) != (2 if args.part == 'p1' else 5) or len(api(path + '/links')) != (1 if args.part == 'p1' else 4):
+    expected_nodes, expected_links = {'p1': (2, 1), 'p2': (5, 4), 'p3': (7, 6)}[args.part]
+    if len(nodes) != expected_nodes or len(api(path + '/links')) != expected_links:
         raise RuntimeError('Unexpected node/link count for the selected part')
     image = ROOT / 'images/badass-images.tar.gz'
     if not image.is_file():
@@ -79,6 +80,12 @@ def main():
                 prefix = 'project-files/docker/' + node['node_id'] + '/etc/network/'
                 assert prefix + 'interfaces' in archive.namelist()
                 if args.part == 'p1':
+                    continue
+                if args.part == 'p3':
+                    index = int(node['name'].rsplit('-', 1)[1])
+                    suffix = '_host' if node['name'].startswith('host') else ''
+                    config = ROOT / 'P3' / f'_ael-mouz-{index}{suffix}'
+                    assert archive.read(prefix + 'p3-start.sh') == config.read_bytes(), 'Sync P3 startup configs before exporting'
                     continue
                 assert prefix + 'p2-start.sh' in archive.namelist()
                 if node['name'].startswith('router'):

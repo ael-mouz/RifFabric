@@ -7,7 +7,7 @@ Vagrant.configure("2") do |config|
   # Windows reserves 2984-3083 on this host, so guest 3080 uses host 13080.
   config.vm.network "forwarded_port", guest: 3080,
     host: Integer(ENV.fetch("BGP_GNS3_PORT", "13080")), host_ip: "127.0.0.1", auto_correct: false
-  [9443, 5000, 5002, 5004, 5006].each do |port|
+  [9443, 5000, 5002, 5004, 5006, 5008, 5010, 5012, 5014, 5016, 5018, 5020, 5022].each do |port|
     config.vm.network "forwarded_port", guest: port, host: port,
       host_ip: "127.0.0.1", auto_correct: false
   end
@@ -24,7 +24,8 @@ Vagrant.configure("2") do |config|
      images/router/daemons images/router/frr.conf images/README.md
      P1/_ael-mouz-1_host P1/_ael-mouz-2 P1/README.md
      P2/_ael-mouz-1_host P2/_ael-mouz-2_host P2/_ael-mouz-1_s P2/_ael-mouz-2_s
-     P2/_ael-mouz-1_g P2/_ael-mouz-2_g P2/README.md P3/README.md].each_with_index do |file, i|
+     P2/_ael-mouz-1_g P2/_ael-mouz-2_g P2/README.md P3/README.md P3/_ael-mouz-1 P3/_ael-mouz-2 P3/_ael-mouz-3 P3/_ael-mouz-4
+     P3/_ael-mouz-1_host P3/_ael-mouz-2_host P3/_ael-mouz-3_host].each_with_index do |file, i|
     config.vm.provision "source-#{i}", type: "file", run: "always",
       source: file, destination: "/home/vagrant/BGP/#{file}"
   end
