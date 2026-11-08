@@ -25,6 +25,9 @@ BGP/
 |   |-- _ael-mouz-2_g
 |   `-- README.md
 |-- P3/
+|   |-- P3.gns3project
+|   |-- _ael-mouz-1, _ael-mouz-2, _ael-mouz-3, _ael-mouz-4
+|   |-- _ael-mouz-1_host, _ael-mouz-2_host, _ael-mouz-3_host
 |   `-- README.md
 |-- images/
 |   |-- host/Dockerfile
@@ -37,10 +40,11 @@ BGP/
 `-- README.md
 ```
 
-**Status:** P1 and P2 have saved portable exports with their base images. P2 is
+**Status:** P1, P2 and P3 have portable exports with the shared base images. P2 is
 tested in both VXLAN modes, survives node restarts, and was reimported into a
 separate test project successfully. Its saved active mode is multicast.
-P3 remains unimplemented, so the full assignment is not ready for submission.
+P3 adds the OSPF underlay, EVPN route reflector and three leaf VTEPs.
+See P3/README.md for addresses, manual setup and correction demonstrations.
 
 The subject requires the same two custom images throughout the project, with
 no default interface IPs baked into them. images/ is their single source of
@@ -52,7 +56,7 @@ The subject's tree is an example, not a ban on supporting directories. Shared
 Dockerfiles and saved images are supporting material for P1, available for all
 parts. Every completed part still needs its own ZIP-format portable export
 including the base images; a shared external archive alone is insufficient.
-Both exports embed images under project-files/images/. GNS3 2.2
+All exports embed images under project-files/images/. GNS3 2.2
 requires an explicit docker load step for Docker archives.
 
 ## Manual environment
@@ -110,12 +114,12 @@ its automatic boot service is disabled. Create separate practice projects.
 | Verify running project | make verify-p1 | make verify-p2 | make verify-p3 |
 | Export with shared images | make export-p1 | make export-p2 | make export-p3 |
 
-P3 commands report unfinished. Setup opens/starts an existing named project or
+Setup opens/starts an existing named project or
 imports the saved export with its images; it never overwrites an existing project.
-Defaults: BGP-P1 and P2-practice. Override with PROJECT=your-project-name.
+Defaults: BGP-P1, P2-practice and BGP-P3. Override with PROJECT=your-project-name.
 P2 verification defaults to multicast; use MODE=static for the static stage.
 Run make up before setup. Console ports allocated on import are shown in GNS3;
-additional VM forwards may be needed if other projects occupy ports 5000-5006.
+additional VM forwards may be needed if other projects occupy the forwarded console ports.
 
 Correction files belong in P1/P2/P3; shared image definitions belong in images/.
 Optional scripts live only in automation/. Generated reports/captures are not

@@ -17,14 +17,17 @@ make setup-p2
 make verify-p2
 make verify-p2 MODE=static
 make export-p2
+make setup-p3
+make verify-p3
+make export-p3
 ```
 
 Setup does not switch P2 modes: select static/multicast in both router consoles
 as explained in P2/README.md, then verify that mode. Final P2 export requires
 multicast mode and matching saved startup configs. Setup does not enable any
-boot service. P3 uses the same command names but reports unfinished.
+boot service. P3 uses the same command names and restores the completed OSPF/EVPN lab.
 Python 3 must be installed on the host; PYTHON can select its executable.
-PROJECT overrides the project name (defaults BGP-P1 and P2-practice).
+PROJECT overrides the project name (defaults BGP-P1, P2-practice and BGP-P3).
 
 | Path | Purpose |
 | --- | --- |
@@ -33,15 +36,16 @@ PROJECT overrides the project name (defaults BGP-P1 and P2-practice).
 | export.py | Common portable exporter with embedded images |
 | parts/p1/verify.py | P1 addresses, cable, FRR processes and pings |
 | parts/p2/verify.py | P2 topology, IPs, VXLAN, bridges, MTU, FRR, pings and FDB |
+| parts/p3/verify.py | P3 OSPF, RR sessions, EVPN types 2/3, dynamic FDBs and all host pairs |
 | environment/ | VM provisioning, manual mode and shared image build helper |
 
-Checks send traffic; P2 refreshes host neighbor caches. They do not configure
+Checks send traffic; P2/P3 refresh host neighbor caches. They do not configure
 or create topology. Export briefly stops the selected project and restarts
 previously running nodes. Setup/import may allocate different console ports;
 check GNS3 and add VM forwards if needed. Existing manual work is preserved.
 
 Run environment/build-images.sh in a Linux checkout to build/save the shared
-images. Both finished exports embed these images. No duplicate payload archive,
+images. All three finished exports embed these images. No duplicate payload archive,
 generated captures, checksums or historical verification reports are maintained.
 No command commits or pushes Git changes.
 
