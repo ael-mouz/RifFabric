@@ -125,3 +125,7 @@ Correction files belong in P1/P2/P3; shared image definitions belong in images/.
 Optional scripts live only in automation/. Generated reports/captures are not
 kept in the repository. See automation/README.md for details.
 No full VM destroy/recreate test has been performed. Preserve unexported work.
+
+Windows SSH forwarding uses localhost:22222 (guest port 22), because Windows
+can reserve the usual port 2222. Vagrant/Make detect it automatically. Set
+BGP_SSH_PORT before startup to choose another available port.

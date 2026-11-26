@@ -3,6 +3,10 @@ Vagrant.configure("2") do |config|
   config.vm.box_architecture = "amd64"
   config.vm.hostname = "badass-gns3"
   config.vm.boot_timeout = 600
+  # Windows may reserve 2222; keep SSH on an explicit, overridable loopback port.
+  config.vm.network "forwarded_port", guest: 22,
+    host: Integer(ENV.fetch("BGP_SSH_PORT", "22222")), host_ip: "127.0.0.1",
+    id: "ssh", auto_correct: false
   config.vm.synced_folder ".", "/vagrant", disabled: true
   # Windows reserves 2984-3083 on this host, so guest 3080 uses host 13080.
   config.vm.network "forwarded_port", guest: 3080,
