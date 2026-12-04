@@ -11,7 +11,7 @@ Vagrant.configure("2") do |config|
   # Windows reserves 2984-3083 on this host, so guest 3080 uses host 13080.
   config.vm.network "forwarded_port", guest: 3080,
     host: Integer(ENV.fetch("BGP_GNS3_PORT", "13080")), host_ip: "127.0.0.1", auto_correct: false
-  [9443, 5000, 5002, 5004, 5006, 5008, 5010, 5012, 5014, 5016, 5018, 5020, 5022].each do |port|
+  ([9443] + (5000..5039).to_a).each do |port|
     config.vm.network "forwarded_port", guest: port, host: port,
       host_ip: "127.0.0.1", auto_correct: false
   end
