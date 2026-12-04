@@ -1,5 +1,4 @@
 # Router 1: OSPF underlay and dynamic EVPN route reflector.
-sysctl -qw net.ipv4.ip_forward=1
 vtysh <<'EOF'
 configure terminal
 interface eth0
@@ -17,7 +16,6 @@ router bgp 65000
  bgp router-id 1.1.1.1
  neighbor ibgp peer-group
  neighbor ibgp remote-as 65000
- neighbor ibgp update-source lo
  bgp listen range 1.1.1.0/29 peer-group ibgp
  address-family l2vpn evpn
   neighbor ibgp activate

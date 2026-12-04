@@ -61,7 +61,7 @@ def main():
                     api('/projects/' + pid + '/import', 'POST', portable.read())
         api('/projects/' + pid + '/open', 'POST')
         api('/projects/' + pid + '/nodes/start', 'POST')
-        print('Started ' + args.project + '; console ports are listed in GNS3. Run verify next.')
+        print('Started ' + args.project + '; apply the equipment configs manually before verification.')
     else:
         spec = importlib.util.spec_from_file_location('part_check', str(Path(__file__).resolve().parent / 'verify.py'))
         module = importlib.util.module_from_spec(spec)

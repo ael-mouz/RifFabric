@@ -2,7 +2,7 @@
 
 The three mandatory parts are kept at the repository root as required by the
 subject. Each part's commented equipment configurations are directly inside
-its folder, alongside its finished portable GNS3 export. The example login wil
+its folder, alongside its manual portable GNS3 export. The example login wil
 is replaced by ael-mouz. The example's inconsistent underscores are not new
 requirements: equipment names must be correct, consistent and contain the login.
 
@@ -33,30 +33,15 @@ BGP/
 |-- images/
 |   |-- badass-images.tar.gz
 |   `-- README.md
-|-- automation/                 # Optional environment, restore and check scripts
+|-- automation/                 # Environment and helper scripts
 |-- Vagrantfile
 |-- Makefile
 `-- README.md
 ```
 
-**Status:** P1, P2 and P3 have portable exports with the shared base images. P2 is
-tested in both VXLAN modes, survives node restarts, and was reimported into a
-separate test project successfully. Its saved active mode is multicast.
-P3 adds the OSPF underlay, EVPN route reflector and three leaf VTEPs.
-See P3/README.md for addresses, manual setup and correction demonstrations.
-
-The subject requires the same two custom images throughout the project, with
-no default interface IPs baked into them. images/ is their single source of
-truth; each part reuses badass-host:1.1 and badass-router:1.1. Device-specific
-addresses, bridges and tunnels stay in the appropriate part's configuration
-files. _s means static VXLAN; _g means multicast group mode in P2.
-
-The subject's tree is an example, not a ban on supporting directories. Shared
-Dockerfiles and saved images are supporting material for P1, available for all
-parts. Every completed part still needs its own ZIP-format portable export
-including the base images; a shared external archive alone is insufficient.
-All exports embed images under project-files/images/. GNS3 2.2
-requires an explicit docker load step for Docker archives.
+**Status:** the equipment files contain the required manual configurations.
+Exports contain topology and images, without startup recovery or extra notes.
+Reapply equipment configs after starting/importing a lab.
 
 ## Manual environment
 
@@ -109,7 +94,7 @@ its automatic boot service is disabled. Create separate practice projects.
 
 | Action | P1 | P2 | P3 |
 | --- | --- | --- | --- |
-| Restore saved project | make setup-p1 | make setup-p2 | make setup-p3 |
+| Import manual topology | make setup-p1 | make setup-p2 | make setup-p3 |
 | Verify running project | make verify-p1 | make verify-p2 | make verify-p3 |
 | Export with shared images | make export-p1 | make export-p2 | make export-p3 |
 
@@ -132,4 +117,4 @@ BGP_SSH_PORT before startup to choose another available port.
 The simplified configurations adapt the commented manual examples from
 https://github.com/mouadd55/Bgp-At-Doors-of-Autonomous-Systems-is-Simple
 (commit 3e1b56d). This project keeps its own login, port mapping, shared images,
-dynamic RR peers, and optional environment/startup/verification tools.
+dynamic RR peers and separate environment/verification tools.

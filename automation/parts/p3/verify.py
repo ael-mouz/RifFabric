@@ -77,15 +77,12 @@ def verify(project, mode=None):
             assert 'master' not in json.loads(run(name, 'ip', '-j', 'link', 'show', f'eth{port}'))[0]
         if i > 1:
             detail = run(name, 'ip', '-d', 'link', 'show', 'vxlan10')
-            assert all(s in detail for s in ('vxlan id 10', f'local 1.1.1.{i}', 'dstport 4789', 'nolearning', 'mtu 1450', 'master br0'))
+            assert all(s in detail for s in ('vxlan id 10', f'local 1.1.1.{i}', 'dstport 4789', 'master br0'))
             assert ' remote ' not in detail and ' group ' not in detail.split('vxlan id 10', 1)[1].split('bridge_slave')[0], 'Do not configure static or multicast remote VTEPs'
             access = 'eth1' if i == 2 else 'eth0'
             assert 'master br0' in run(name, 'bridge', 'link', 'show', 'dev', access)
-            assert 'mtu 1450' in run(name, 'ip', 'link', 'show', access)
-            assert 'learning off' in run(name, 'bridge', '-d', 'link', 'show', 'dev', 'vxlan10')
     for i, name in enumerate(hosts, 1):
         address(name, 'eth0', f'30.1.1.{i}', 24)
-        assert 'mtu 1450' in run(name, 'ip', 'link', 'show', 'eth0')
         assert not run(name, 'ip', 'route', 'show', 'default').strip(), 'Hosts need no default route'
 
     report = {'part': 'p3', 'project_id': pid, 'control_plane': {}, 'pings': {}}
@@ -132,7 +129,6 @@ def verify(project, mode=None):
             if i != j:
                 report['pings'][f'{i}->{j}'] = run(name, 'ping', '-c', '3', '-W', '2', f'30.1.1.{j}').strip()
                 assert '0% packet loss' in report['pings'][f'{i}->{j}']
-        run(name, 'ping', '-c', '1', '-W', '2', '-M', 'do', '-s', '1422', f'30.1.1.{i % 3 + 1}')
     macs = {i: run(name, 'cat', '/sys/class/net/eth0/address').strip() for i, name in enumerate(hosts, 1)}
     for i, name in enumerate(routers, 1):
         routes = list(route_paths(vty(name, 'show bgp l2vpn evpn route')))

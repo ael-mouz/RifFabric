@@ -1,6 +1,2 @@
-#!/bin/sh
-# P1 host: optional direct-link ping test; addresses are not image defaults.
-set -eu
-export PATH=/usr/sbin:/usr/bin:/sbin:/bin
-ip link set eth0 up
-ip addr replace 192.0.2.1/30 dev eth0
+# Host image: BusyBox and network tools; no default interface IPs.
+busybox echo HOST_OK

@@ -14,8 +14,6 @@ import urllib.error
 import urllib.request
 import zipfile
 
-from persistence import files as startup_files
-
 ROOT = Path(__file__).resolve().parents[1]
 IMAGE_MEMBER = 'project-files/images/badass-images.tar.gz'
 
@@ -42,7 +40,7 @@ def main():
         raise RuntimeError('Select exactly one opened project by name or UUID')
     path = '/projects/' + projects[0]['project_id']
     nodes = api(path + '/nodes')
-    expected_nodes, expected_links = {'p1': (2, 1), 'p2': (5, 4), 'p3': (7, 6)}[args.part]
+    expected_nodes, expected_links = {'p1': (2, 0), 'p2': (5, 4), 'p3': (7, 6)}[args.part]
     if len(nodes) != expected_nodes or len(api(path + '/links')) != expected_links:
         raise RuntimeError('Unexpected node/link count for the selected part')
     image = ROOT / 'images/badass-images.tar.gz'
@@ -62,14 +60,16 @@ def main():
             for node_id in running:
                 api(path + '/nodes/' + node_id + '/start', 'POST')
         with zipfile.ZipFile(downloaded) as source, zipfile.ZipFile(packed, 'w') as target:
-            for entry in source.infolist():
-                if entry.filename == IMAGE_MEMBER:
-                    continue
-                if entry.is_dir():
-                    target.writestr(copy.copy(entry), b'')
-                else:
-                    with source.open(entry) as src, target.open(copy.copy(entry), 'w') as dst:
-                        shutil.copyfileobj(src, dst, 1024 * 1024)
+            project = json.loads(source.read('project.gns3'))
+            project['topology']['drawings'] = []
+            if args.part == 'p1':
+                project['topology']['links'] = []
+            target.writestr('project.gns3', json.dumps(project, indent=4))
+            for node in project['topology']['nodes']:
+                if node['node_type'] == 'docker':
+                    prefix = 'project-files/docker/' + node['node_id'] + '/etc/network/'
+                    target.writestr(prefix + 'interfaces', '# Apply equipment configs manually.\n')
+                    target.writestr(prefix + '.gns3_perms', '')
             # GNS3 2.2 does not bundle Docker images automatically.
             target.write(image, IMAGE_MEMBER, compress_type=zipfile.ZIP_STORED)
         with zipfile.ZipFile(packed) as archive:
@@ -79,37 +79,9 @@ def main():
                 if node['node_type'] != 'docker':
                     continue
                 assert node['properties']['image'] in ('badass-host:1.1', 'badass-router:1.1')
-                prefix = 'project-files/docker/' + node['node_id'] + '/etc/network/'
-                assert prefix + 'interfaces' in archive.namelist()
-                configs = {p.name: p.read_text() for p in (ROOT / args.part.upper()).glob('_ael*')}
-                expected = startup_files(args.part, node['name'], configs)
-                for filename, text in expected.items():
-                    assert archive.read(prefix + filename) == text.encode(), 'Sync startup hook: ' + filename
-
-                if args.part == 'p1':
-                    continue
-                if args.part == 'p3':
-                    index = int(node['name'].rsplit('-', 1)[1])
-                    suffix = '_host' if node['name'].startswith('host') else ''
-                    config = ROOT / 'P3' / f'_ael-mouz-{index}{suffix}'
-                    assert archive.read(prefix + 'p3-start.sh') == config.read_bytes(), 'Sync P3 startup configs before exporting'
-                    continue
-                assert prefix + 'p2-start.sh' in archive.namelist()
-                if node['name'].startswith('router'):
-                    index = 1 if node['name'].endswith('-1') else 2
-                    for name in ('p2-static.sh', 'p2-multicast.sh', 'p2-mode'):
-                        assert prefix + name in archive.namelist()
-                    assert archive.read(prefix + 'p2-mode').strip() == b'multicast'
-                    for suffix, startup in (('s', 'p2-static.sh'), ('g', 'p2-multicast.sh')):
-                        source = ROOT / 'P2' / f'_ael-mouz-{index}_{suffix}'
-                        assert archive.read(prefix + startup) == source.read_bytes(), 'Sync node configs before exporting'
-                else:
-                    index = 1 if node['name'].endswith('-1') else 2
-                    source = ROOT / 'P2' / f'_ael-mouz-{index}_host'
-                    assert archive.read(prefix + 'p2-start.sh') == source.read_bytes(), 'Sync host config before exporting'
         packed.replace(output)
         print(f'Exported and validated {output}')
-        print('Includes per-node persistent network files and the shared Docker archive.')
+        print('Includes the manual topology and shared Docker archive; apply equipment configs after starting.')
         print('A manual importer must explicitly docker load the embedded image archive.')
     finally:
         downloaded.unlink(missing_ok=True)

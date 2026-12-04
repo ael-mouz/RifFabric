@@ -18,7 +18,7 @@ router eth1; each router eth0 connects to the built-in Ethernet switch.
 4. Paste each _g file into its matching router console; test and capture again.
 
 _s is static unicast, _g is multicast learning. Both use VNI 10, UDP 4789,
-br0 and MTU 1450. The manual files are applied once on fresh interfaces. Use the cleanup above
+br0. The manual files are applied once on fresh interfaces. Use the cleanup above
 when switching modes. Only eth1 and vxlan10 belong to br0; eth0 remains the underlay.
 
 | Device | eth0 |
@@ -37,19 +37,12 @@ Capture a router-to-switch link in GNS3/Wireshark; filter `vxlan`.
 Flush host ARP with `ip neigh flush dev eth0` to show multicast discovery.
 Explain outer underlay IP/UDP/VXLAN and the inner host Ethernet/IP packet.
 
-## Optional startup and automation
+## Manual export
 
-The manual configs change running nodes. The completed export separately stores
-copies under /etc/network and an interfaces hook to restore them at startup.
-For the completed export, run `echo static > /etc/network/p2-mode` (or multicast)
-and then `sh /etc/network/p2-start.sh` on BOTH routers. This optional wrapper
-cleans the previous mode and applies the selected manual file.
-New manual projects do not automatically have these optional hooks.
+The ZIP stores the topology and shared Docker images. There are no startup
+hooks: after importing or restarting, apply the matching equipment files again.
+The manual files are the submitted configuration; no automation is needed.
 
-Windows helpers: `make setup-p2`, `make verify-p2 MODE=static`,
-`make verify-p2 MODE=multicast`, `make export-p2`. PROJECT=name selects a project.
-Setup never applies edited configs to an existing project. Sync node copies first.
-
-For another Linux compute, extract project-files/images/badass-images.tar.gz
+On another Linux compute, extract project-files/images/badass-images.tar.gz
 from the export and run `gunzip -c badass-images.tar.gz | sudo docker load`
-before importing. GNS3 does not automatically bundle or load Docker images.
+before importing. GNS3 does not automatically load Docker image archives.

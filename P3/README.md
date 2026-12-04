@@ -31,7 +31,7 @@ AS 65000. Leaves initiate a session to 1.1.1.1. OSPF provides IP reachability;
 EVPN distributes VTEP/MAC information; VXLAN transports Ethernet frames.
 The RR routes outer packets but does not terminate VXLAN.
 Each leaf bridges its host-facing port and vxlan10. Its routed port remains
-outside br0. VNI is 10, UDP port 4789, overlay MTU 1450.
+outside br0. VNI is 10, UDP port 4789, standard interface MTUs.
 
 ## Correction commands
 
@@ -50,20 +50,12 @@ Wireshark filter on a routed link: `ospf || bgp || vxlan`.
 After stopping hosts, learned MACs must age out before type 2 routes disappear;
 for a quicker demo flush dynamic access-port FDB entries on each leaf.
 
-## Optional startup and export
+## Manual export
 
-Manual files contain only equipment configuration. The completed export also
-contains generated startup files under /etc/network. automation/persistence.py
-converts the same vtysh block to a pre-start FRR config, so container restarts
-restore the network without adding wrappers to the manual files.
-The exporter checks that saved source files AND generated hooks match.
-New manual projects do not automatically have these optional hooks.
+The ZIP stores the topology and shared Docker images. There are no startup
+hooks: after importing or restarting, apply the matching equipment files again.
+The manual files are the submitted configuration; no automation is needed.
 
-Helpers: `make setup-p3`, `make verify-p3`, `make export-p3`; PROJECT=name selects
-a project. Setup does not overwrite or reconfigure an existing project.
 On another Linux compute, extract project-files/images/badass-images.tar.gz
-from the export, run `gunzip -c badass-images.tar.gz | sudo docker load`, then
-import the project. GNS3 does not automatically load embedded Docker archives.
-
-The current export is the manually built P3 project, with address labels and
-separate startup hooks. The equipment files remain short manual configurations.
+from the export and run `gunzip -c badass-images.tar.gz | sudo docker load`
+before importing. GNS3 does not automatically load Docker image archives.

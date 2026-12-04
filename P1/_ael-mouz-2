@@ -1,6 +1,5 @@
-#!/bin/sh
-# P1 router: optional direct-link ping test; addresses are not image defaults.
-set -eu
-export PATH=/usr/sbin:/usr/bin:/sbin:/bin
-ip link set eth0 up
-ip addr replace 192.0.2.2/30 dev eth0
+# Router image: Zebra, BGP, OSPF and IS-IS enabled by its Dockerfile.
+pgrep -x zebra
+pgrep -x bgpd
+pgrep -x ospfd
+pgrep -x isisd

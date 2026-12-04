@@ -1,15 +1,10 @@
 # Router 4: OSPF underlay, EVPN to the RR, VXLAN VNI 10.
-sysctl -qw net.ipv4.ip_forward=1
 ip link add br0 type bridge
 ip link set br0 up
-ip link add vxlan10 type vxlan id 10 dstport 4789 local 1.1.1.4 nolearning
+ip link add vxlan10 type vxlan id 10 dstport 4789 local 1.1.1.4
 ip link set vxlan10 master br0
 ip link set vxlan10 up
 ip link set eth0 master br0
-ip link set eth0 mtu 1450
-ip link set vxlan10 mtu 1450
-ip link set br0 mtu 1450
-bridge link set dev vxlan10 learning off
 vtysh <<'EOF'
 configure terminal
 interface eth2
