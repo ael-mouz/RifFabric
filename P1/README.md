@@ -17,7 +17,8 @@ BGP, OSPF and IS-IS; the Dockerfile enables the daemons and starts FRR.
 Neither image presets interface IP addresses. Reuse both images in P2 and P3.
 
 Check BusyBox on the host and the four processes on the router using the
-matching _ael-mouz equipment files. Explain the services during correction.
+matching equipment files. Use _ael-mouz-1_host on host_ael-mouz-1 and
+_ael-mouz-2 on router_ael-mouz-1. Explain the services during correction.
 
 P1.gns3project is a ZIP with the topology and shared Docker archive at
 project-files/images/badass-images.tar.gz. GNS3 does not load that archive
