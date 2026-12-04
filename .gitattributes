@@ -8,9 +8,8 @@
 Vagrantfile text eol=lf
 Makefile text eol=lf
 Dockerfile text eol=lf
+Dockerfile.* text eol=lf
 *.interfaces text eol=lf
-images/router/daemons text eol=lf
-images/router/frr.conf text eol=lf
 P1/_ael-mouz-* text eol=lf
 P2/_ael-mouz-* text eol=lf
 *.gns3project binary
