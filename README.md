@@ -40,7 +40,8 @@ BGP/
 ```
 
 **Status:** the equipment files contain the required manual configurations.
-Exports contain topology and images, without startup recovery or extra notes.
+Exports include both Docker images and the annotated topology for each part.
+For P3, setup starts the routers first so you can observe EVPN before starting hosts.
 Reapply equipment configs after starting/importing a lab.
 
 ## Manual environment
@@ -100,7 +101,7 @@ its automatic boot service is disabled. Create separate practice projects.
 
 Setup opens/starts an existing named project or
 imports the saved export with its images; it never overwrites an existing project.
-Defaults: BGP-P1, P2-practice and BGP-P3. Override with PROJECT=your-project-name.
+Defaults: P1-ael-mouz, P2-ael-mouz and P3-ael-mouz. Override with PROJECT=your-project-name.
 P2 verification defaults to multicast; use MODE=static for the static stage.
 Run make up before setup. Console ports allocated on import are shown in GNS3;
 additional VM forwards may be needed if other projects occupy the forwarded console ports.
@@ -118,3 +119,46 @@ The simplified configurations adapt the commented manual examples from
 https://github.com/mouadd55/Bgp-At-Doors-of-Autonomous-Systems-is-Simple
 (commit 3e1b56d). This project keeps its own login, port mapping, shared images,
 dynamic RR peers and separate environment/verification tools.
+
+## Defense walkthrough
+
+GNS3 runs the virtual links and consoles. Docker supplies the Linux hosts and
+routers. Layer 2 forwards frames by MAC address within a segment. Layer 3
+forwards packets between IP networks. BGP distributes reachability and lets
+operators apply routing policy. In P3 its EVPN address family advertises
+overlay information within AS 65000.
+
+### P1
+
+Load the images as described in P1/README.md. Import the portable project in
+GNS3, start both nodes and open each console. Use _ael-mouz-1_host on the
+host and _ael-mouz-2 on router_ael-mouz-1. Run `ip -4 addr show scope global`
+on both before configuring addresses. Expect no output. BusyBox supplies
+small command-line utilities. Zebra coordinates routes with the Linux kernel.
+bgpd exchanges BGP routes, ospfd discovers the IP topology and computes
+shortest paths, and isisd provides another link-state routing protocol.
+IS-IS runs in the image while OSPF carries the P3 underlay.
+
+### P2
+
+A VLAN identifies a local Ethernet segment with a 12-bit tag. VXLAN carries
+Ethernet over UDP across IP networks and uses a 24-bit segment ID (VNI).
+The switch connects the underlay ports. Each Linux bridge joins a host port
+to vxlan10. The tunnel endpoint (VTEP) adds and removes the outer headers.
+
+Follow P2/README.md in order. Capture router 1 eth0 while pinging 30.1.1.2
+from host 1. In Wireshark expand UDP port 4789, VXLAN VNI 10, inner Ethernet
+and ICMP. Static mode sends to 10.1.1.2. In group mode clear the host neighbor
+cache and look for ARP inside packets to 239.1.1.1. An Ethernet broadcast
+reaches the entire segment. The multicast group delivers the encapsulated
+frame to subscribed VTEPs. Learned MACs allow subsequent unicast forwarding.
+
+### P3
+
+Follow P3/README.md starting with hosts stopped. OSPF makes the loopbacks
+reachable. The route reflector distributes EVPN updates between leaves,
+preserving the originating tunnel endpoint. Type 3 advertises membership
+for broadcast, unknown unicast and multicast traffic. Type 2 advertises a
+learned MAC and optionally an IP. Compare the route table before and after
+host 1 sends its first frame. Then assign the three host addresses, ping in
+all six directions and inspect the routed link with `ospf || vxlan.vni == 10`.
