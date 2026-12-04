@@ -128,7 +128,7 @@ def verify(project, mode=None):
         for j in range(1, 4):
             if i != j:
                 report['pings'][f'{i}->{j}'] = run(name, 'ping', '-c', '3', '-W', '2', f'30.1.1.{j}').strip()
-                assert '0% packet loss' in report['pings'][f'{i}->{j}']
+                assert ', 0% packet loss' in report['pings'][f'{i}->{j}']
     macs = {i: run(name, 'cat', '/sys/class/net/eth0/address').strip() for i, name in enumerate(hosts, 1)}
     for i, name in enumerate(routers, 1):
         routes = list(route_paths(vty(name, 'show bgp l2vpn evpn route')))

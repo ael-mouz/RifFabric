@@ -1,6 +1,6 @@
 """Read-only P2 configuration checks plus connectivity probes; run in the VM.
 
-Example: sudo python3 p2.py --project P2-practice --mode multicast
+Example: sudo python3 p2.py --project P2-ael-mouz --mode multicast
 The probes send pings and refresh host ARP entries; they do not change topology.
 """
 import argparse
@@ -27,7 +27,7 @@ def verify(project, mode):
     if len(matches) != 1:
         raise RuntimeError('Select exactly one existing, opened project by name or UUID')
     pid = matches[0]['project_id']
-    nodes = {n['name']: n for n in api('/projects/' + pid + '/nodes')}
+    nodes = {n['name'].replace('-ael-mouz', '_ael-mouz'): n for n in api('/projects/' + pid + '/nodes')}
     names = ['host_ael-mouz-1', 'host_ael-mouz-2',
              'router_ael-mouz-1', 'router_ael-mouz-2', 'switch_ael-mouz']
     assert set(nodes) == set(names), 'Expected exactly four Docker nodes and one switch'
@@ -96,7 +96,7 @@ def verify(project, mode):
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--project', default='P2-practice')
+    parser.add_argument('--project', default='P2-ael-mouz')
     parser.add_argument('--mode', choices=['static', 'multicast'], default='multicast')
     args = parser.parse_args()
     print(json.dumps(verify(args.project, args.mode), indent=2))
