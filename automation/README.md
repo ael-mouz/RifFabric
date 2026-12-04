@@ -51,3 +51,7 @@ No command commits or pushes Git changes.
 
 Each setup/verify invocation uploads to its own temporary VM directory and
 removes those uploads afterward, avoiding stale file ownership conflicts.
+
+The manual equipment files are kept short. persistence.py separately derives
+startup hooks from them; export.py checks those hooks and the original sources.
+Image definitions are only P1/Dockerfile.host and P1/Dockerfile.router.

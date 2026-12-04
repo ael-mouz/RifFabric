@@ -37,7 +37,7 @@ def verify(project, mode=None):
     assert len(matches) == 1, 'Select exactly one existing P3 project'
     pid = matches[0]['project_id']
     path = '/projects/' + pid
-    nodes = {n['name']: n for n in api(path + '/nodes')}
+    nodes = {n['name'].replace('-ael-mouz-', '_ael-mouz-'): n for n in api(path + '/nodes')}
     routers = [f'router_ael-mouz-{i}' for i in range(1, 5)]
     hosts = [f'host_ael-mouz-{i}' for i in range(1, 4)]
     assert set(nodes) == set(routers + hosts), 'Expected four routers and three hosts'
@@ -110,8 +110,14 @@ def verify(project, mode=None):
                 raise AssertionError('P3 control-plane convergence timed out: ' + str(error)) from error
             time.sleep(2)
     rr_config = run(routers[0], 'vtysh', '-c', 'show running-config')
-    for i in (2, 3, 4):
-        assert f'neighbor 1.1.1.{i} route-reflector-client' in rr_config
+    assert 'bgp listen range 1.1.1.0/29 peer-group ibgp' in rr_config
+    assert 'neighbor ibgp route-reflector-client' in rr_config
+    assert 'neighbor ibgp remote-as 65000' in rr_config
+    for peer in vty(routers[0], 'show bgp l2vpn evpn summary')['peers'].values():
+        assert peer.get('dynamicPeer') is True, 'RR must accept leaves dynamically'
+    group = vty(routers[0], 'show bgp peer-group')['ibgp']
+    assert set(group['members']) == {'1.1.1.2', '1.1.1.3', '1.1.1.4'}
+    assert all(member['dynamic'] for member in group['members'].values())
     for i, name in enumerate(routers, 1):
         kernel = json.loads(run(name, 'ip', '-j', 'route'))
         for j in range(1, 5):

@@ -14,6 +14,8 @@ import urllib.error
 import urllib.request
 import zipfile
 
+from persistence import files as startup_files
+
 ROOT = Path(__file__).resolve().parents[1]
 IMAGE_MEMBER = 'project-files/images/badass-images.tar.gz'
 
@@ -79,6 +81,11 @@ def main():
                 assert node['properties']['image'] in ('badass-host:1.1', 'badass-router:1.1')
                 prefix = 'project-files/docker/' + node['node_id'] + '/etc/network/'
                 assert prefix + 'interfaces' in archive.namelist()
+                configs = {p.name: p.read_text() for p in (ROOT / args.part.upper()).glob('_ael*')}
+                expected = startup_files(args.part, node['name'], configs)
+                for filename, text in expected.items():
+                    assert archive.read(prefix + filename) == text.encode(), 'Sync startup hook: ' + filename
+
                 if args.part == 'p1':
                     continue
                 if args.part == 'p3':
