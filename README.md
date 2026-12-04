@@ -11,6 +11,7 @@ requirements: equipment names must be correct, consistent and contain the login.
 ```text
 BGP/
 |-- P1/
+|   |-- Dockerfile.host, Dockerfile.router
 |   |-- P1.gns3project
 |   |-- _ael-mouz-1_host
 |   |-- _ael-mouz-2
@@ -30,8 +31,6 @@ BGP/
 |   |-- _ael-mouz-1_host, _ael-mouz-2_host, _ael-mouz-3_host
 |   `-- README.md
 |-- images/
-|   |-- host/Dockerfile
-|   |-- router/{Dockerfile,daemons,frr.conf,start.sh}
 |   |-- badass-images.tar.gz
 |   `-- README.md
 |-- automation/                 # Optional environment, restore and check scripts
@@ -121,7 +120,7 @@ P2 verification defaults to multicast; use MODE=static for the static stage.
 Run make up before setup. Console ports allocated on import are shown in GNS3;
 additional VM forwards may be needed if other projects occupy the forwarded console ports.
 
-Correction files belong in P1/P2/P3; shared image definitions belong in images/.
+Correction files belong in P1/P2/P3; shared image definitions belong in P1/Dockerfile.host and P1/Dockerfile.router.
 Optional scripts live only in automation/. Generated reports/captures are not
 kept in the repository. See automation/README.md for details.
 No full VM destroy/recreate test has been performed. Preserve unexported work.
@@ -129,3 +128,8 @@ No full VM destroy/recreate test has been performed. Preserve unexported work.
 Windows SSH forwarding uses localhost:22222 (guest port 22), because Windows
 can reserve the usual port 2222. Vagrant/Make detect it automatically. Set
 BGP_SSH_PORT before startup to choose another available port.
+
+The simplified configurations adapt the commented manual examples from
+https://github.com/mouadd55/Bgp-At-Doors-of-Autonomous-Systems-is-Simple
+(commit 3e1b56d). This project keeps its own login, port mapping, shared images,
+dynamic RR peers, and optional environment/startup/verification tools.

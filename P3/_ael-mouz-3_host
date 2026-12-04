@@ -1,8 +1,3 @@
-#!/bin/sh
-# Host 3 -> leaf router 4. All three hosts share the L2 EVPN overlay.
-# No gateway: the other hosts are in the same /24; the VXLAN overhead needs MTU 1450.
-set -eu
-export PATH=/usr/sbin:/usr/bin:/sbin:/bin
-ip link set eth0 up
+# Host 3: overlay subnet, no default gateway.
 ip link set eth0 mtu 1450
 ip addr replace 30.1.1.3/24 dev eth0

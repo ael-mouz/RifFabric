@@ -1,0 +1,9 @@
+FROM ubuntu:24.04
+ENV DEBIAN_FRONTEND=noninteractive
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    frr busybox iproute2 iputils-ping tcpdump procps \
+    && rm -rf /var/lib/apt/lists/*
+# Enable the required routing daemons; do not assign any interface IPs.
+RUN sed -i -e 's/^bgpd=no/bgpd=yes/' -e 's/^ospfd=no/ospfd=yes/' \
+    -e 's/^isisd=no/isisd=yes/' /etc/frr/daemons
+CMD ["/bin/bash", "-c", "/etc/init.d/frr start && exec /bin/bash"]

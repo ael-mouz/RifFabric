@@ -1,9 +1,3 @@
-#!/bin/sh
-# Device: host_ael-mouz-2; shared image badass-host:1.1.
-# eth0 connects to router_ael-mouz-2 eth1; no default gateway is needed.
-# Hosts share one Layer 2 VXLAN segment. 1450 MTU accommodates encapsulation.
-set -eu
-export PATH=/usr/sbin:/usr/bin:/sbin:/bin
-ip link set eth0 up
+# Host 2: overlay subnet, no default gateway.
 ip link set eth0 mtu 1450
 ip addr replace 30.1.1.2/24 dev eth0

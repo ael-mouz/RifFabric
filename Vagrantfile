@@ -24,8 +24,7 @@ Vagrant.configure("2") do |config|
   config.vm.provision "environment", type: "shell", path: "automation/environment/provision.sh"
   config.vm.provision "manual-mode", type: "shell", run: "always",
     path: "automation/environment/manual-mode.sh"
-  %w[images/host/Dockerfile images/router/Dockerfile images/router/start.sh
-     images/router/daemons images/router/frr.conf images/README.md
+  %w[P1/Dockerfile.host P1/Dockerfile.router images/README.md
      P1/_ael-mouz-1_host P1/_ael-mouz-2 P1/README.md
      P2/_ael-mouz-1_host P2/_ael-mouz-2_host P2/_ael-mouz-1_s P2/_ael-mouz-2_s
      P2/_ael-mouz-1_g P2/_ael-mouz-2_g P2/README.md P3/README.md P3/_ael-mouz-1 P3/_ael-mouz-2 P3/_ael-mouz-3 P3/_ael-mouz-4

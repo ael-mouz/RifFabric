@@ -1,15 +1,6 @@
-# Equipment: ael-mouz-2_router. Custom image: badass-router:1.1.
-# GNS3: eth0 connected to ael-mouz-1_host eth0; eth1 unused.
-# Image source, enabled processes and configuration:
-# ../images/router/Dockerfile, daemons, frr.conf, start.sh.
-# zebra, bgpd, ospfd and isisd are started by the image's /start.sh.
-# frr.conf defines BGP AS 65000/router ID 1.1.1.1, OSPF and IS-IS LAB
-# with NET 49.0001.0000.0000.0001.00. Router ID is not an interface address.
-# Apply these commands manually in this node's console for the P1 ping test.
+#!/bin/sh
+# P1 router: optional direct-link ping test; addresses are not image defaults.
+set -eu
+export PATH=/usr/sbin:/usr/bin:/sbin:/bin
 ip link set eth0 up
 ip addr replace 192.0.2.2/30 dev eth0
-
-# Verify each required process with pgrep -x zebra / bgpd / ospfd / isisd.
-# Inspect routing configuration: vtysh -c "show running-config"
-# Verify link: ping -c 3 192.0.2.1
-# With one router, there are no routing-protocol peers in this P1 topology.
