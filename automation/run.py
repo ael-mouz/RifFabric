@@ -11,10 +11,10 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('action', choices=['setup', 'verify', 'export'])
     parser.add_argument('part', choices=['p1', 'p2', 'p3'])
-    parser.add_argument('--project', help='GNS3 project name (default BGP-P1 / P2-practice / BGP-P3)')
+    parser.add_argument('--project', help='GNS3 project name (default P1-ael-mouz / P2-ael-mouz / P3-ael-mouz)')
     parser.add_argument('--mode', default='multicast', choices=['static', 'multicast'])
     args = parser.parse_args()
-    project = args.project or {'p1': 'BGP-P1', 'p2': 'P2-practice', 'p3': 'BGP-P3'}[args.part]
+    project = args.project or {'p1': 'P1-ael-mouz', 'p2': 'P2-ael-mouz', 'p3': 'P3-ael-mouz'}[args.part]
     if args.action == 'export':
         subprocess.run([sys.executable, str(ROOT/'automation/export.py'), '--part', args.part, '--project', project], check=True)
         return

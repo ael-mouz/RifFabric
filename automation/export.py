@@ -1,6 +1,6 @@
 """Export a configured P1, P2 or P3 project with shared images.
 
-Run on Windows: python automation/export.py --part p2 --project P2-practice
+Run on Windows: python automation/export.py --part p2 --project P2-ael-mouz
 Stops the selected project briefly and restarts only nodes that were running.
 It does not configure the network or modify the Docker images.
 """
@@ -61,7 +61,13 @@ def main():
                 api(path + '/nodes/' + node_id + '/start', 'POST')
         with zipfile.ZipFile(downloaded) as source, zipfile.ZipFile(packed, 'w') as target:
             project = json.loads(source.read('project.gns3'))
-            project['topology']['drawings'] = []
+            project['name'] = args.part.upper() + '-ael-mouz'
+            for node in project['topology']['nodes']:
+                if 'ael-mouz' not in node['name']:
+                    raise ValueError('Missing ael-mouz in ' + node['name'])
+                node['console'] = None
+                if node['node_type'] == 'docker':
+                    node['properties'].update(container_id=None, aux=None)
             if args.part == 'p1':
                 project['topology']['links'] = []
             target.writestr('project.gns3', json.dumps(project, indent=4))

@@ -11,7 +11,7 @@ and copies sources; it does not configure a completed network.
 - `make export-p1`, `export-p2`, `export-p3`: save a manual topology with images.
 - `PROJECT=name` selects the existing live project.
 
-Exports contain no saved startup configuration, diagrams notes or captures.
+Exports preserve diagram annotations and omit startup configurations and captures.
 The helper briefly stops/restarts running nodes to export; those nodes then
 need their manual configs reapplied. Export is best run after finishing tests.
 There is no startup recovery helper. Windows needs Python only for these tools.
