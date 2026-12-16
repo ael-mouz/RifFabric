@@ -1,164 +1,94 @@
-# BGP / BADASS
+# RifFabric
 
-The three mandatory parts are kept at the repository root as required by the
-subject. Each part's commented equipment configurations are directly inside
-its folder, alongside its manual portable GNS3 export. The example login wil
-is replaced by ael-mouz. The example's inconsistent underscores are not new
-requirements: equipment names must be correct, consistent and contain the login.
+**A miniature data center built with GNS3, Docker and FRRouting.** Three Linux hosts share one Ethernet segment across a routed network. Follow a frame from one host to another, then inspect the OSPF routes, BGP EVPN advertisements and VXLAN packets that made the trip possible.
 
-## Repository structure
+[Run the lab](#run-the-lab) · [Verification record](docs/results.md) · [Lab manual](docs/lab.md) · [Automation](automation/README.md)
 
-```text
-BGP/
-|-- P1/
-|   |-- Dockerfile.host, Dockerfile.router
-|   |-- P1.gns3project
-|   |-- _ael-mouz-1_host
-|   |-- _ael-mouz-2
-|   `-- README.md
-|-- P2/
-|   |-- P2.gns3project
-|   |-- _ael-mouz-1_host
-|   |-- _ael-mouz-1_s
-|   |-- _ael-mouz-1_g
-|   |-- _ael-mouz-2_host
-|   |-- _ael-mouz-2_s
-|   |-- _ael-mouz-2_g
-|   `-- README.md
-|-- P3/
-|   |-- P3.gns3project
-|   |-- _ael-mouz-1, _ael-mouz-2, _ael-mouz-3, _ael-mouz-4
-|   |-- _ael-mouz-1_host, _ael-mouz-2_host, _ael-mouz-3_host
-|   `-- README.md
-|-- images/
-|   |-- badass-images.tar.gz
-|   `-- README.md
-|-- automation/                 # Environment and helper scripts
-|-- Vagrantfile
-|-- Makefile
-`-- README.md
-```
+![RifFabric topology with one route reflector, three leaves and three hosts on VNI 10](docs/fabric.svg)
 
-**Status:** the equipment files contain the required manual configurations.
-Exports include both Docker images and the annotated topology for each part.
-For P3, setup starts the routers first so you can observe EVPN before starting hosts.
-Reapply equipment configs after starting/importing a lab.
+## What changes when the network grows?
 
-## Manual environment
+A static VXLAN tunnel is easy to understand with two endpoints. Add a third and each leaf needs a way to discover its peers and locate remote hosts. RifFabric explores three ways to answer that question while keeping VNI 10 constant.
 
-Install VirtualBox, Vagrant, native GNU Make, and Python 3 for the optional
-automation commands. On Windows, install Python with:
+| Lab | How a leaf finds a destination | What to inspect |
+|---|---|---|
+| [P1 · Build the appliances](P1/README.md) | Start with a clean host and an FRR router | GNS3 consoles, BusyBox, routing daemons and empty IPv4 configuration |
+| [P2 · Static VXLAN](P2/README.md) | Send frames to a configured remote endpoint | Outer destination 10.1.1.1 or 10.1.1.2 |
+| [P2 · Multicast VXLAN](P2/README.md) | Flood discovery traffic to 239.1.1.1 and learn source MACs | ARP inside VXLAN and the bridge forwarding database |
+| [P3 · BGP EVPN](P3/README.md) | Exchange tunnel membership and MAC reachability through a route reflector | Type 3 and type 2 routes, EVPN-installed MACs and encapsulated ICMP |
 
-```powershell
-winget install --id Python.Python.3.14 --exact --source winget --scope user
-```
+## Follow a packet from H1 to H3
 
-Enable Python's PATH option during installation, then reopen PowerShell and
-check `python --version` before using setup/verify/export commands.
+H1 (30.1.1.1) and H3 (30.1.1.3) share a /24. Neither needs a default gateway to reach the other. The routers between them carry IP packets across three separate /30 links.
 
-Install native GNU Make. On Windows Make can be
-installed with winget install --id ezwinports.make --exact --source winget.
-Open a fresh terminal after installation so PATH is refreshed.
+1. **Build the underlay.** OSPF advertises the router loopbacks. R2 can now reach R4 at 1.1.1.4 through R1.
+2. **Discover the segment.** Each leaf opens an iBGP session to 1.1.1.1 in AS 65000. R1 accepts dynamic peers from 1.1.1.0/29 and reflects EVPN routes. Type 3 routes identify the leaves participating in VNI 10.
+3. **Learn the hosts.** When H1 sends an ARP request, R2 learns its source MAC on the access port. EVPN distributes that location as a type 2 route. H3's reply lets R4 advertise its MAC in turn.
+4. **Forward known unicast.** R2 looks up H3's MAC, wraps the original Ethernet frame in VXLAN and sends it to R4. R1 forwards the outer IP packet. R4 removes the tunnel headers and bridges the frame to H3.
 
-From this repository root:
+~~~mermaid
+sequenceDiagram
+    participant H1
+    participant R2 as R2 · ingress
+    participant R1 as R1 · transit
+    participant R4 as R4 · egress
+    participant H3
+    H1->>R2: Ethernet frame carrying ICMP
+    R2->>R1: VXLAN VNI 10, UDP 4789
+    R1->>R4: Outer destination 1.1.1.4
+    R4->>H3: Original Ethernet frame
+    H3-->>H1: Echo reply via reverse tunnel
+~~~
 
-```powershell
+### Port map
+
+| Leaf | Uplink to R1 | Leaf loopback | Host access |
+|---|---|---|---|
+| R2 | eth0 ↔ eth0 · 10.1.1.2/30 ↔ .1 | 1.1.1.2/32 | eth1 ↔ H1 eth0 |
+| R3 | eth1 ↔ eth1 · 10.1.1.6/30 ↔ .5 | 1.1.1.3/32 | eth0 ↔ H2 eth0 |
+| R4 | eth2 ↔ eth2 · 10.1.1.10/30 ↔ .9 | 1.1.1.4/32 | eth0 ↔ H3 eth0 |
+
+R1 combines transit routing and route reflection. This keeps the topology small enough for one VM and makes R1 a single point of failure. The lab covers one Layer 2 segment. It does not demonstrate redundant spines, multitenancy or inter-VNI routing.
+
+## Run the lab
+
+The reference environment uses VirtualBox, Vagrant, Ubuntu 24.04, Python 3 and GNU Make. The VM defaults to 4 vCPUs and 6 GiB of RAM. Use a compatible GNS3 desktop client for consoles and Wireshark for packet inspection.
+
+~~~sh
+git clone git@github.com:ael-mouz/RifFabric.git
+cd RifFabric
 make up
-make ssh
-```
+make check
+make setup-p1
+make verify-p1
+~~~
 
-The default startup installs/starts Ubuntu's tools and copies only small basic
-sources to /home/vagrant/BGP/images and per-device files to its P1/P2/P3 folders.
-It does not build the images, apply the device configurations or create a
-completed topology. Save experiments in a separate practice directory: the
-copied basic files are refreshed on make up, and no VM-to-Windows sync occurs.
-Existing independent practice files and projects are not deleted.
+Connect the GNS3 client to the server at **127.0.0.1:13080**. Setup loads the bundled images on first import. Open the corresponding project in GNS3 and apply the commented equipment files in the Linux consoles. The configs are intentionally manual and must be reapplied after restarting containers.
 
-Start with P1/README.md, then follow P2/README.md. Build the shared pair once
-inside Linux, then instantiate as many independent GNS3 containers as needed.
+| Stage | Import | Configure | Verify |
+|---|---|---|---|
+| Appliances | `make setup-p1` | [Check both consoles](P1/README.md) | `make verify-p1` |
+| Static | `make setup-p2` | [Hosts and both _s files](P2/README.md) | `make verify-p2 MODE=static` |
+| Multicast | Reuse P2 | [Clear static mode and apply _g](P2/README.md) | `make verify-p2 MODE=multicast` |
+| EVPN | `make setup-p3` | [Routers first, then one host, then all three](P3/README.md) | `make verify-p3` |
 
-GNS3: http://localhost:13080
-Portainer: https://localhost:9443 (self-signed certificate, username admin).
-Windows reserves port 3080 on this PC; host 13080 forwards to Ubuntu's 3080.
-Set BGP_GNS3_PORT before startup to use another available host port.
+For a manual import, extract `project-files/images/badass-images.tar.gz` from a portable project and run `sudo docker load -i badass-images.tar.gz` on the Linux compute before importing. The three archives contain the same image pair.
 
-```powershell
-vagrant ssh -c "sudo cat /etc/badass/portainer-admin-password"
-```
+[Download P1](P1/P1.gns3project) · [Download P2](P2/P2.gns3project) · [Download P3](P3/P3.gns3project)
 
-The optional saved P1 project is preserved but closed when entering manual mode;
-its automatic boot service is disabled. Create separate practice projects.
+## What passed in the lab
 
-## Optional automation and verification
+The December 2026 run delivered **42 of 42 ICMP echo requests** across 14 directional checks. Each block below represents one three-packet check. P2 covers both routers and hosts. P3 covers every ordered host pair.
 
-`make up` remains manual. Python 3 is required only for the optional commands.
+~~~text
+                         Checks passed     Echo replies
+Static VXLAN             ████     4 / 4      12 / 12
+Multicast VXLAN          ████     4 / 4      12 / 12
+BGP EVPN                 ██████   6 / 6      18 / 18
+~~~
 
-| Action | P1 | P2 | P3 |
-| --- | --- | --- | --- |
-| Import manual topology | make setup-p1 | make setup-p2 | make setup-p3 |
-| Verify running project | make verify-p1 | make verify-p2 | make verify-p3 |
-| Export with shared images | make export-p1 | make export-p2 | make export-p3 |
+All four P3 routers reached OSPF Full and BGP Established. The reflector saw three type 3 origins with hosts stopped, then learned the first host MAC before IPv4 assignment. [See the per-direction results and capture checks](docs/results.md).
 
-Setup opens/starts an existing named project or
-imports the saved export with its images; it never overwrites an existing project.
-Defaults: P1-ael-mouz, P2-ael-mouz and P3-ael-mouz. Override with PROJECT=your-project-name.
-P2 verification defaults to multicast; use MODE=static for the static stage.
-Run make up before setup. Console ports allocated on import are shown in GNS3;
-additional VM forwards may be needed if other projects occupy the forwarded console ports.
+## Project background
 
-Correction files belong in P1/P2/P3; shared image definitions belong in P1/Dockerfile.host and P1/Dockerfile.router.
-Optional scripts live only in automation/. Generated reports/captures are not
-kept in the repository. See automation/README.md for details.
-No full VM destroy/recreate test has been performed. Preserve unexported work.
-
-Windows SSH forwarding uses localhost:22222 (guest port 22), because Windows
-can reserve the usual port 2222. Vagrant/Make detect it automatically. Set
-BGP_SSH_PORT before startup to choose another available port.
-
-The simplified configurations adapt the commented manual examples from
-https://github.com/mouadd55/Bgp-At-Doors-of-Autonomous-Systems-is-Simple
-(commit 3e1b56d). This project keeps its own login, port mapping, shared images,
-dynamic RR peers and separate environment/verification tools.
-
-## Defense walkthrough
-
-GNS3 runs the virtual links and consoles. Docker supplies the Linux hosts and
-routers. Layer 2 forwards frames by MAC address within a segment. Layer 3
-forwards packets between IP networks. BGP distributes reachability and lets
-operators apply routing policy. In P3 its EVPN address family advertises
-overlay information within AS 65000.
-
-### P1
-
-Load the images as described in P1/README.md. Import the portable project in
-GNS3, start both nodes and open each console. Use _ael-mouz-1_host on the
-host and _ael-mouz-2 on router_ael-mouz-1. Run `ip -4 addr show scope global`
-on both before configuring addresses. Expect no output. BusyBox supplies
-small command-line utilities. Zebra coordinates routes with the Linux kernel.
-bgpd exchanges BGP routes, ospfd discovers the IP topology and computes
-shortest paths, and isisd provides another link-state routing protocol.
-IS-IS runs in the image while OSPF carries the P3 underlay.
-
-### P2
-
-A VLAN identifies a local Ethernet segment with a 12-bit tag. VXLAN carries
-Ethernet over UDP across IP networks and uses a 24-bit segment ID (VNI).
-The switch connects the underlay ports. Each Linux bridge joins a host port
-to vxlan10. The tunnel endpoint (VTEP) adds and removes the outer headers.
-
-Follow P2/README.md in order. Capture router 1 eth0 while pinging 30.1.1.2
-from host 1. In Wireshark expand UDP port 4789, VXLAN VNI 10, inner Ethernet
-and ICMP. Static mode sends to 10.1.1.2. In group mode clear the host neighbor
-cache and look for ARP inside packets to 239.1.1.1. An Ethernet broadcast
-reaches the entire segment. The multicast group delivers the encapsulated
-frame to subscribed VTEPs. Learned MACs allow subsequent unicast forwarding.
-
-### P3
-
-Follow P3/README.md starting with hosts stopped. OSPF makes the loopbacks
-reachable. The route reflector distributes EVPN updates between leaves,
-preserving the originating tunnel endpoint. Type 3 advertises membership
-for broadcast, unknown unicast and multicast traffic. Type 2 advertises a
-learned MAC and optionally an IP. Compare the route table before and after
-host 1 sends its first frame. Then assign the three host addresses, ping in
-all six directions and inspect the routed link with `ospf || vxlan.vni == 10`.
+Built by **ael-mouz** for the 42 BGP / BADASS networking project. The original P1, P2 and P3 directories remain independently importable. The [lab manual](docs/lab.md) includes setup details, console commands and attribution for the adapted configuration examples.

@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 490" width="1080" height="490" font-family="Arial, sans-serif"><title>RifFabric — three VXLAN tunnel endpoints connected through a single route reflector</title><rect width="1080" height="490" rx="20" fill="#0b1826"/>
+<text x="43" y="57" text-anchor="start" font-size="35" font-weight="700" fill="#6fe6cd">RifFabric</text>
+<text x="43" y="86" text-anchor="start" font-size="16" font-weight="700" fill="#91c9ff">EVPN  /  VXLAN</text>
+<text x="1037" y="51" text-anchor="end" font-size="19" font-weight="700" fill="#91c9ff">AS 65000</text>
+<text x="1037" y="78" text-anchor="end" font-size="16" font-weight="500" fill="#91c9ff">OSPF area 0</text>
+<path d="M540 119 L190 228" stroke="#6993b8" stroke-width="2.5" stroke-dasharray="none"/>
+<path d="M190 301 L190 389" stroke="#6fe6cd" stroke-width="2.5" stroke-dasharray="none"/>
+<path d="M540 119 L540 228" stroke="#6993b8" stroke-width="2.5" stroke-dasharray="none"/>
+<path d="M540 301 L540 389" stroke="#6fe6cd" stroke-width="2.5" stroke-dasharray="none"/>
+<path d="M540 119 L890 228" stroke="#6993b8" stroke-width="2.5" stroke-dasharray="none"/>
+<path d="M890 301 L890 389" stroke="#6fe6cd" stroke-width="2.5" stroke-dasharray="none"/>
+<path d="M190 340 L890 340" stroke="#6fe6cd" stroke-width="2.5" stroke-dasharray="7 6"/>
+<rect x="389.0" y="37" width="302" height="84" rx="10" fill="#132c40" stroke="#91c9ff" stroke-width="1.6"/>
+<text x="540" y="71" text-anchor="middle" font-size="22" font-weight="700" fill="#ecf5ff">R1   /   Route reflector</text>
+<text x="540" y="99" text-anchor="middle" font-size="17" font-weight="500" fill="#91c9ff">1.1.1.1</text>
+<text x="144" y="187" text-anchor="middle" font-size="16" font-weight="500" fill="#91c9ff">10.1.1.0/30</text>
+<rect x="74.0" y="228" width="232" height="73" rx="10" fill="#132c40" stroke="#6fe6cd" stroke-width="1.6"/>
+<text x="190" y="257" text-anchor="middle" font-size="20" font-weight="700" fill="#ecf5ff">R2   /   Leaf 1</text>
+<text x="190" y="283" text-anchor="middle" font-size="16" font-weight="500" fill="#6fe6cd">VTEP   1.1.1.2</text>
+<rect x="84.0" y="389" width="212" height="59" rx="10" fill="#132c40" stroke="#52718e" stroke-width="1.6"/>
+<text x="190" y="425" text-anchor="middle" font-size="18" font-weight="500" fill="#ecf5ff">H1    30.1.1.1/24</text>
+<text x="625" y="187" text-anchor="middle" font-size="16" font-weight="500" fill="#91c9ff">10.1.1.4/30</text>
+<rect x="424.0" y="228" width="232" height="73" rx="10" fill="#132c40" stroke="#6fe6cd" stroke-width="1.6"/>
+<text x="540" y="257" text-anchor="middle" font-size="20" font-weight="700" fill="#ecf5ff">R3   /   Leaf 2</text>
+<text x="540" y="283" text-anchor="middle" font-size="16" font-weight="500" fill="#6fe6cd">VTEP   1.1.1.3</text>
+<rect x="434.0" y="389" width="212" height="59" rx="10" fill="#132c40" stroke="#52718e" stroke-width="1.6"/>
+<text x="540" y="425" text-anchor="middle" font-size="18" font-weight="500" fill="#ecf5ff">H2    30.1.1.2/24</text>
+<text x="936" y="187" text-anchor="middle" font-size="16" font-weight="500" fill="#91c9ff">10.1.1.8/30</text>
+<rect x="774.0" y="228" width="232" height="73" rx="10" fill="#132c40" stroke="#6fe6cd" stroke-width="1.6"/>
+<text x="890" y="257" text-anchor="middle" font-size="20" font-weight="700" fill="#ecf5ff">R4   /   Leaf 3</text>
+<text x="890" y="283" text-anchor="middle" font-size="16" font-weight="500" fill="#6fe6cd">VTEP   1.1.1.4</text>
+<rect x="784.0" y="389" width="212" height="59" rx="10" fill="#132c40" stroke="#52718e" stroke-width="1.6"/>
+<text x="890" y="425" text-anchor="middle" font-size="18" font-weight="500" fill="#ecf5ff">H3    30.1.1.3/24</text>
+<rect x="411.0" y="322" width="258" height="36" rx="10" fill="#132c40" stroke="#6fe6cd" stroke-width="1.6"/>
+<text x="540" y="346" text-anchor="middle" font-size="16" font-weight="700" fill="#6fe6cd">VXLAN   /   VNI 10</text>
+<text x="540" y="477" text-anchor="middle" font-size="15" font-weight="500" fill="#91c9ff">Horizontal line = logical overlay     •     Other lines = lab links</text>
+</svg>
